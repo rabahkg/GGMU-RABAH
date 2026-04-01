@@ -1,0 +1,246 @@
+.museum-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 180px 0 120px;
+  background: var(--black);
+}
+.museum-hero-bg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(10,10,10,0.6), rgba(10,10,10,0.6)), url("/trophy and dressing.jpeg") center/cover no-repeat;
+  opacity: 0;
+  animation: museumHeroEntrance 4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes museumHeroEntrance {
+  0% { transform: scale(1.2); opacity: 0; }
+  100% { transform: scale(1.1); opacity: 1; }
+}
+
+.museum-hero-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 70% 80% at 80% 30%, rgba(220,38,38,0.1), transparent 70%);
+}
+
+.page-hero-content {
+  position: relative;
+  z-index: 10;
+}
+
+.museum-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 56px;
+}
+.tab-btn {
+  padding: 14px 40px;
+  background: var(--dark-3);
+  color: var(--white-60);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  transition: var(--transition);
+  border: 1px solid var(--white-10);
+  cursor: pointer;
+}
+.tab-btn:hover { color: var(--white); border-color: var(--white-20); }
+.tab-btn.active {
+  background: var(--red);
+  color: var(--white);
+  border-color: var(--red);
+  box-shadow: var(--shadow-red);
+}
+
+/* 🏆 TROPHY HALL - CINEMATIC INTEGRATION 🏆 */
+.trophy-hall-section {
+  position: relative;
+  background: rbg(10,10,10);
+  border-radius: var(--radius-xl);
+  padding: 80px 40px;
+  margin-bottom: 60px;
+  border: 1px solid var(--white-10);
+  overflow: hidden;
+}
+.trophy-hall-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(10,10,10,0.85), rgba(10,10,10,0.85)), url('/trophy.jpeg') center/cover fixed;
+  opacity: 1;
+}
+
+.trophy-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 32px;
+  position: relative;
+  z-index: 5;
+}
+
+.trophy-card {
+  background: rgba(255,255,255,0.03);
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: var(--radius-lg);
+  padding: 48px 32px;
+  text-align: center;
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+.trophy-card:hover {
+  transform: translateY(-8px);
+  border-color: var(--gold);
+  background: rgba(251,191,36,0.05);
+  box-shadow: 0 12px 40px rgba(251,191,36,0.15);
+}
+.trophy-icon { font-size: 3.5rem; margin-bottom: 12px; }
+.trophy-count {
+  font-family: var(--font-display);
+  font-size: 4rem;
+  line-height: 1;
+  color: var(--gold);
+  margin-bottom: 20px;
+}
+.trophy-card h3 {
+  font-family: var(--font-heading);
+  font-size: 1.4rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  color: var(--white);
+}
+.trophy-card p {
+  color: var(--gray-light);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+.trophy-years {
+  font-size: 0.8rem;
+  color: var(--gold-dark);
+  font-weight: 600;
+  opacity: 0.7;
+  max-width: 240px;
+  margin: 0 auto;
+}
+
+/* 🏆 DRESSING ROOM - CINEMATIC INTEGRATION 🏆 */
+.dressing-room-section {
+  position: relative;
+  background: var(--dark);
+  border-radius: var(--radius-xl);
+  padding: 80px 40px;
+  margin-bottom: 60px;
+  border: 1px solid var(--white-10);
+  overflow: hidden;
+}
+.dressing-room-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(10,10,10,0.8), rgba(10,10,10,0.8)), url('/dressingroom.jpg') center/cover fixed;
+  opacity: 1;
+}
+
+.locker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 24px;
+  position: relative;
+  z-index: 5;
+}
+
+.locker-card {
+  background: rgba(255,255,255,0.03);
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: var(--radius-md);
+  padding: 32px 24px;
+  position: relative;
+  overflow: hidden;
+  transition: var(--transition);
+  border-top: 4px solid var(--red);
+}
+.locker-card:hover {
+  transform: translateY(-5px);
+  background: rgba(220,38,38,0.1);
+  border-color: var(--red);
+}
+
+.locker-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+}
+.locker-number {
+  font-family: var(--font-display);
+  font-size: 3rem;
+  color: var(--red);
+  line-height: 1;
+}
+.locker-pos {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: rgba(255,255,255,0.05);
+  padding: 4px 8px;
+  border-radius: 4px;
+  color: var(--white-60);
+}
+.locker-main h3 {
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  color: var(--white);
+}
+.locker-nationality { font-size: 0.9rem; color: var(--gray-light); }
+.locker-footer {
+  margin-top: 32px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--white-20);
+  text-transform: uppercase;
+  letter-spacing: 0.2rem;
+}
+.locker-jersey-decor {
+  position: absolute;
+  font-size: 6rem;
+  bottom: -20px;
+  right: -20px;
+  opacity: 0.03;
+  pointer-events: none;
+}
+
+/* CTA */
+.museum-cta-card {
+  background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+  padding: 48px;
+  margin-top: 40px;
+  border-radius: var(--radius-xl);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 32px;
+  color: var(--dark);
+}
+.museum-cta-card h2 { font-family: var(--font-display); font-size: 2.8rem; line-height: 1.1; margin-bottom: 12px; }
+.museum-cta-card p { font-size: 1.05rem; opacity: 0.9; font-weight: 500; }
+
+@media (max-width: 768px) {
+  .museum-tabs { flex-direction: column; }
+  .museum-cta-card { flex-direction: column; text-align: center; padding: 40px 24px; }
+  .dressing-room-section, .trophy-hall-section { padding: 40px 20px; }
+}

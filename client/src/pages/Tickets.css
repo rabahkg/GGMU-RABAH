@@ -1,0 +1,218 @@
+.tickets-page { background: var(--black); }
+
+/* Filters */
+.filter-section {
+  background: var(--dark-2);
+  border-bottom: 1px solid var(--white-10);
+  padding: 20px 0;
+}
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.filter-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--gray);
+  letter-spacing: 0.1em;
+}
+.filter-btn {
+  padding: 8px 20px;
+  border-radius: 30px;
+  background: var(--dark-3);
+  color: var(--white-60);
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: all 0.3s;
+  border: 1px solid var(--white-10);
+}
+.filter-btn:hover { border-color: var(--white-20); color: var(--white); }
+.filter-btn.active {
+  background: var(--red);
+  color: white;
+  border-color: var(--red);
+  box-shadow: var(--shadow-red);
+}
+
+/* Tickets Grid */
+.tickets-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 24px;
+  padding: 40px 0;
+}
+
+/* Ticket Card - "Little Smaller" */
+.ticket-card {
+  background: var(--dark-2);
+  border: 1px solid var(--white-10);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: var(--transition);
+  display: flex;
+  flex-direction: column;
+}
+.ticket-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(220,38,38,0.4);
+  box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+}
+
+.ticket-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 20px;
+  background: var(--dark-3);
+  border-bottom: 1px solid var(--white-10);
+}
+.competition-badge {
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 4px;
+}
+.competition-badge.pl { background: #9333ea; color: white; }
+.competition-badge.ucl { background: var(--gold); color: var(--black); }
+.match-competition {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--white-60);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.match-teams {
+  padding: 24px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.team {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.team img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 10px rgba(0,0,0,0.3));
+}
+.team span {
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  letter-spacing: 0.05em;
+  color: var(--white-90);
+}
+
+.vs-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--dark-3);
+  border: 1px solid var(--white-10);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  color: var(--gray-light);
+  flex-shrink: 0;
+}
+
+.ticket-details {
+  padding: 16px 20px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  background: rgba(255,255,255,0.02);
+  border-top: 1px solid var(--white-10);
+}
+.ticket-detail {
+  font-size: 0.75rem;
+  color: var(--gray-light);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ticket-detail svg { color: var(--red); font-size: 0.85rem; }
+
+.ticket-footer {
+  padding: 16px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--white-10);
+  margin-top: auto;
+}
+.ticket-price {
+  font-size: 0.7rem;
+  color: var(--gray);
+  text-transform: uppercase;
+}
+.ticket-price span {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  color: var(--white);
+  line-height: 1;
+  margin-top: 2px;
+}
+
+.ticket-status {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 4px;
+}
+.ticket-status.available { color: #10b981; background: rgba(16,185,129,0.1); }
+.ticket-status.limited { color: var(--gold); background: rgba(251,191,36,0.1); }
+.ticket-status.sold-out { color: var(--red); background: rgba(220,38,38,0.1); }
+
+.ticket-action {
+  padding: 0 20px 20px;
+}
+.ticket-action button { width: 100%; border-radius: var(--radius-sm); }
+
+/* Info Grid */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  padding: 60px 0;
+  border-top: 1px solid var(--white-10);
+}
+.info-card {
+  text-align: center;
+}
+.info-icon {
+  font-size: 2rem;
+  color: var(--red);
+  margin-bottom: 16px;
+  display: block;
+}
+.info-card h3 {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+.info-card p {
+  font-size: 0.85rem;
+  color: var(--gray-light);
+  line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+  .tickets-grid { grid-template-columns: 1fr; }
+  .info-grid { grid-template-columns: 1fr; gap: 40px; }
+  .ticket-details { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,64 @@
+import React, { useState, useEffect } from 'react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
+import './Navbar.css'
+
+const Navbar = () => {
+  const [scrolled, setScrolled] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const location = useLocation()
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40)
+    window.addEventListener('scroll', onScroll)
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  useEffect(() => { setMenuOpen(false) }, [location])
+
+  return (
+    <header className={`navbar ${scrolled ? 'scrolled' : ''}`}>
+      <div className="top-bar">
+        <div className="container top-bar-inner">
+          <span className="motto">MUFC · Old Trafford — The Theatre of Dreams</span>
+          <div className="top-bar-links">
+            <span>Help</span>
+            <span>Accessibility</span>
+            <span>English</span>
+          </div>
+        </div>
+      </div>
+      <div className="container navbar-inner">
+        {/* Logo */}
+        <Link to="/" className="navbar-logo">
+          <div className="logo-emblem">
+            <img src="https://upload.wikimedia.org/wikipedia/en/7/7a/Manchester_United_FC_crest.svg" alt="Man Utd" className="logo-img" />
+          </div>
+          <div className="logo-text">
+            <span className="logo-man">MANCHESTER</span>
+            <span className="logo-united">UNITED</span>
+          </div>
+        </Link>
+
+        {/* Nav Links */}
+        <nav className={`navbar-links ${menuOpen ? 'open' : ''}`}>
+          <NavLink to="/" end className={({isActive}) => isActive ? 'nav-link active' : 'nav-link'}>Home</NavLink>
+          <NavLink to="/tickets"  className={({isActive}) => isActive ? 'nav-link active' : 'nav-link'}>Tickets</NavLink>
+          <NavLink to="/museum"   className={({isActive}) => isActive ? 'nav-link active' : 'nav-link'}>Museum</NavLink>
+          <NavLink to="/store"    className={({isActive}) => isActive ? 'nav-link active' : 'nav-link'}>Store</NavLink>
+        </nav>
+
+        {/* CTA */}
+        <div className="navbar-cta">
+          <Link to="/tickets" className="btn btn-red navbar-btn">Buy Tickets</Link>
+          <button className="hamburger" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menu">
+            <span className={menuOpen ? 'bar bar1 open' : 'bar bar1'}></span>
+            <span className={menuOpen ? 'bar bar2 open' : 'bar bar2'}></span>
+            <span className={menuOpen ? 'bar bar3 open' : 'bar bar3'}></span>
+          </button>
+        </div>
+      </div>
+    </header>
+  )
+}
+
+export default Navbar

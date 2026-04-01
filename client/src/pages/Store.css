@@ -1,0 +1,137 @@
+.store-hero {
+  background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+}
+.store-hero::before {
+  background: radial-gradient(ellipse 70% 80% at 80% 50%, rgba(220,38,38,0.1), transparent 70%);
+}
+
+.store-filters-section {
+  background: var(--dark-2);
+  border-bottom: 1px solid var(--white-10);
+  overflow: hidden;
+}
+.category-scroll {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 4px 0;
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+.category-scroll::-webkit-scrollbar { display: none; }
+
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 32px;
+}
+.product-card {
+  background: var(--dark-2);
+  border: 1px solid var(--white-10);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: var(--transition);
+  display: flex;
+  flex-direction: column;
+}
+.product-card:hover {
+  transform: translateY(-8px);
+  border-color: rgba(220,38,38,0.4);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+}
+.product-img-wrapper {
+  height: 260px;
+  background: 
+    radial-gradient(circle at center, rgba(220,38,38,0.1), transparent 70%),
+    linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 100%);
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.product-img-wrapper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, var(--dark-2) 0%, transparent 40%);
+}
+.product-placeholder-img {
+  width: 140px; height: 140px;
+  background: rgba(255,255,255,0.02);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 5rem;
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 
+    0 20px 40px rgba(0,0,0,0.5),
+    0 0 50px rgba(220,38,38,0.05);
+  color: var(--accent, var(--red));
+  transition: all 0.5s ease;
+  z-index: 2;
+}
+.product-card:hover .product-placeholder-img {
+  transform: scale(1.1) rotate(5deg);
+  color: var(--white);
+  border-color: var(--accent, var(--red));
+  box-shadow: 0 0 60px rgba(220,38,38,0.2);
+}
+.product-badge {
+  position: absolute;
+  top: 16px; left: 16px;
+  background: var(--gold);
+  color: var(--black);
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.product-info { padding: 24px; display: flex; flex-direction: column; gap: 8px; }
+.product-meta { display: flex; justify-content: space-between; align-items: center; }
+.p-cat { color: var(--gray); font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; }
+.p-price { font-family: var(--font-display); font-size: 1.8rem; color: var(--white); }
+.product-info h3 { font-family: var(--font-heading); font-size: 1.25rem; letter-spacing: 0.04em; text-transform: uppercase; }
+.p-desc { font-size: 0.85rem; color: var(--gray-light); line-height: 1.5; margin: 4px 0; }
+.p-sizes { display: flex; gap: 6px; margin: 12px 0; flex-wrap: wrap; }
+.size-chip {
+  padding: 4px 10px;
+  background: var(--dark-4);
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--white-60);
+  border: 1px solid var(--white-10);
+}
+.product-btn { width: 100%; margin-top: auto; }
+
+/* Banner */
+.store-banner { background: var(--dark-2); }
+.banner-card {
+  background: linear-gradient(135deg, var(--dark-3), var(--dark-4));
+  padding: 48px;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--white-10);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+.banner-text h3 { font-family: var(--font-display); font-size: 2.2rem; margin-bottom: 8px; }
+.banner-text p { color: var(--gray-light); max-width: 480px; }
+.banner-form { display: flex; gap: 12px; min-width: 320px; }
+.banner-form input {
+  flex: 1;
+  background: var(--dark);
+  border: 1px solid var(--white-10);
+  border-radius: var(--radius-sm);
+  padding: 12px 20px;
+  color: var(--white);
+  outline: none;
+}
+.banner-form input:focus { border-color: var(--red); }
+
+@media (max-width: 768px) {
+  .banner-card { text-align: center; justify-content: center; padding: 40px 24px; }
+  .banner-form { width: 100%; min-width: unset; }
+}
