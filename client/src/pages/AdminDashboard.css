@@ -1,0 +1,225 @@
+.admin-dashboard {
+    min-height: 100vh;
+    background: #0a0a0a;
+    color: white;
+    font-family: 'Outfit', sans-serif;
+}
+
+.admin-header {
+    background: #111;
+    border-bottom: 1px solid #333;
+    padding: 1.5rem 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.admin-header-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.admin-header h1 {
+    font-size: 1.5rem;
+    letter-spacing: 2px;
+}
+
+.admin-header h1 span {
+    color: #dc2626;
+}
+
+.back-btn {
+    background: transparent;
+    border: 1px solid #444;
+    color: #aaa;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s;
+}
+
+.back-btn:hover {
+    color: white;
+    border-color: white;
+}
+
+.badge-admin {
+    background: rgba(220, 38, 38, 0.1);
+    color: #dc2626;
+    border: 1px solid #dc2626;
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    font-weight: bold;
+}
+
+.admin-user-info {
+    text-align: right;
+}
+
+/* Stats Section */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+}
+
+.stat-card {
+    background: #1a1a1a;
+    padding: 1.5rem;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    border: 1px solid #333;
+}
+
+.stat-card.gold {
+    border-color: #fbbf24;
+}
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    background: rgba(220, 38, 38, 0.1);
+    color: #dc2626;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 1.5rem;
+}
+
+.gold .stat-icon {
+    background: rgba(251, 191, 36, 0.1);
+    color: #fbbf24;
+}
+
+.stat-data h3 {
+    font-size: 1.8rem;
+    margin: 0;
+}
+
+.stat-data p {
+    color: #888;
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+/* Orders Table */
+.orders-section {
+    margin-top: 3rem;
+    background: #1a1a1a;
+    border-radius: 12px;
+    border: 1px solid #333;
+    overflow: hidden;
+}
+
+.section-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid #333;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.filter-group {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: #888;
+}
+
+.filter-group select {
+    background: #0a0a0a;
+    color: white;
+    border: 1px solid #444;
+    padding: 0.5rem;
+    border-radius: 4px;
+}
+
+.btn-export {
+    background: #333;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.admin-table th {
+    text-align: left;
+    padding: 1rem 1.5rem;
+    background: #222;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    color: #777;
+}
+
+.admin-table td {
+    padding: 1.2rem 1.5rem;
+    border-bottom: 1px solid #222;
+}
+
+.td-user strong {
+    display: block;
+    font-size: 1rem;
+}
+
+.td-user span {
+    font-size: 0.75rem;
+    color: #666;
+}
+
+.order-item-inline {
+    font-size: 0.9rem;
+    color: #ddd;
+}
+
+.badge-type {
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.badge-type.ticket { background: rgba(220, 38, 38, 0.2); color: #dc2626; }
+.badge-type.merchandise { background: rgba(59, 130, 246, 0.2); color: #3b82f6; }
+
+.amount-col {
+    font-weight: bold;
+    color: #fbbf24;
+}
+
+.badge-status {
+    background: rgba(34, 197, 94, 0.1);
+    color: #22c55e;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+}
+
+.admin-loading {
+    display: flex;
+    height: 100vh;
+    align-items: center;
+    justify-content: center;
+    background: #0a0a0a;
+    color: #dc2626;
+    font-size: 1.2rem;
+}

@@ -1,11 +1,16 @@
 import React, { useState, useEffect } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
+import { FaShoppingCart, FaUserCircle, FaSignOutAlt, FaShieldAlt } from 'react-icons/fa'
+import { useCart } from '../context/CartContext'
+import { useAuth } from '../context/AuthContext'
 import './Navbar.css'
 
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const location = useLocation()
+  const { cartItems } = useCart()
+  const { user, logout } = useAuth()
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40)
@@ -49,7 +54,38 @@ const Navbar = () => {
 
         {/* CTA */}
         <div className="navbar-cta">
+          <div className="nav-actions">
+            {/* Cart Icon */}
+            <Link to="/checkout" className="action-icon cart-trigger" title="Shopping Cart">
+              <FaShoppingCart />
+              {cartItems.length > 0 && <span className="cart-badge">{cartItems.length}</span>}
+            </Link>
+            
+            {/* User Icon / Profile */}
+            {user ? (
+              <div className="user-nav-group">
+                <Link to="/history" className="action-icon profile-trigger" title="My History">
+                  <FaUserCircle />
+                  <span className="user-name-label">{user.name.split(' ')[0]}</span>
+                </Link>
+                {user.role === 'admin' && (
+                  <Link to="/admin/dashboard" className="action-icon admin-trigger" title="Admin Panel">
+                    <FaShieldAlt style={{color: '#fbbf24'}} />
+                  </Link>
+                )}
+                <button className="action-icon logout-trigger" title="Logout" onClick={logout}>
+                  <FaSignOutAlt />
+                </button>
+              </div>
+            ) : (
+              <Link to="/login" className="action-icon login-trigger" title="Sign In / Register">
+                <FaUserCircle />
+              </Link>
+            )}
+          </div>
+
           <Link to="/tickets" className="btn btn-red navbar-btn">Buy Tickets</Link>
+          
           <button className="hamburger" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menu">
             <span className={menuOpen ? 'bar bar1 open' : 'bar bar1'}></span>
             <span className={menuOpen ? 'bar bar2 open' : 'bar bar2'}></span>

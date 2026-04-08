@@ -1,9 +1,21 @@
 const express = require('express');
 const cors = require('cors');
+const dotenv = require('dotenv');
+const connectDB = require('./config/db');
+const authRoutes = require('./routes/authRoutes');
+const OrderV2 = require('./models/Order');
+const User = require('./models/User');
+
+// Load env vars
+dotenv.config();
+
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-app.use(cors());
+// Connect to Database
+connectDB();
+
+app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
 
 // ─── TICKETS DATA ───────────────────────────────────────────────────────────
@@ -56,6 +68,8 @@ const products = [
 ];
 
 // ─── ROUTES ──────────────────────────────────────────────────────────────────
+app.use('/api/auth', authRoutes);
+
 app.get('/api/tickets', (req, res) => res.json(tickets));
 app.get('/api/tickets/:id', (req, res) => {
   const ticket = tickets.find(t => t.id === parseInt(req.params.id));
@@ -73,6 +87,100 @@ app.get('/api/store/products', (req, res) => {
 app.get('/api/store/products/:id', (req, res) => {
   const product = products.find(p => p.id === parseInt(req.params.id));
   product ? res.json(product) : res.status(404).json({ error: 'Product not found' });
+});
+
+app.post('/api/checkout/secure', async (req, res) => {
+  const { items, email, paymentDetails, userId, customerName, shippingAddress } = req.body;
+  const sendEmail = require('./utils/email');
+  
+  try {
+    console.log("PAYLOAD_DEBUG:", JSON.stringify(req.body, null, 2));
+
+    if (!items || !items.length) {
+      return res.status(400).json({ success: false, message: 'Cart is empty' });
+    }
+
+    const total = items.reduce((sum, item) => sum + (parseFloat(item.price) || 0), 0);
+    
+    // Create the order in MongoDB with minimal mapping (relies on strict: false in Order.js)
+    const order = await OrderV2.create({
+      user: userId || null,
+      customerName: customerName || 'Fan',
+      email: email || 'guest@mufc.com',
+      shippingAddress: shippingAddress || 'Digital',
+      items: items, // Save raw items
+      totalAmount: total,
+      paymentMethod: paymentDetails || 'UPI'
+    });
+
+    try {
+      await sendEmail({
+        email: email || 'guest@mufc.com',
+        subject: `ORDER CONFIRMED #${order._id.toString().slice(-6).toUpperCase()}`,
+        html: `<div style="background:#000;color:#fff;padding:20px;"><h1>SUCCESS</h1><p>Order ID: ${order._id}</p></div>`
+      });
+    } catch (e) { console.error("Receipt email failed but order saved") }
+
+    res.json({ success: true, message: 'SUCCESS!', orderId: order._id });
+  } catch (error) {
+    console.error("CRITICAL_CHECKOUT_FAIL:", error);
+    res.status(500).json({ success: false, message: `MUFC_SYSTEM_RETRY: ${error.message || 'Unknown Failure'}` });
+  }
+});
+
+app.get('/api/orders/user/:userId', async (req, res) => {
+  try {
+    const orders = await OrderV2.find({ user: req.params.userId }).sort({ createdAt: -1 });
+    res.json(orders);
+  } catch (error) {
+    res.status(500).json({ success: false, message: 'Failed to fetch orders' });
+  }
+});
+
+app.get('/api/admin/orders', async (req, res) => {
+  try {
+    const orders = await OrderV2.find().sort({ createdAt: -1 });
+    res.json({ success: true, data: orders });
+  } catch (error) {
+    res.status(500).json({ success: false, message: 'Failed to fetch all orders' });
+  }
+});
+
+app.get('/api/admin/analytics', async (req, res) => {
+  try {
+    const totalUsers = await User.countDocuments();
+    const totalOrders = await OrderV2.countDocuments();
+    
+    // Aggregation for Total Sales
+    const salesData = await OrderV2.aggregate([
+      { $group: { _id: null, totalSales: { $sum: "$totalAmount" } } }
+    ]);
+    const totalSales = salesData[0]?.totalSales || 0;
+
+    // Aggregation for Monthly Sales (last 6 months)
+    const monthlySales = await OrderV2.aggregate([
+      {
+        $group: {
+          _id: { $month: "$createdAt" },
+          count: { $sum: 1 },
+          total: { $sum: "$totalAmount" }
+        }
+      },
+      { $sort: { "_id": 1 } }
+    ]);
+
+    res.json({
+      success: true,
+      data: {
+        totalUsers,
+        totalOrders,
+        totalSales,
+        monthlySales
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: 'Failed to fetch analytics' });
+  }
 });
 
 app.get('/api/health', (req, res) => res.json({ status: 'OK', message: 'MUFC API running' }));

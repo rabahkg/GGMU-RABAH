@@ -244,3 +244,136 @@
   .museum-cta-card { flex-direction: column; text-align: center; padding: 40px 24px; }
   .dressing-room-section, .trophy-hall-section { padding: 40px 20px; }
 }
+
+/* Tour Modal Overlay */
+.tour-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(5px);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.3s forwards;
+}
+
+.tour-modal {
+  background: #111;
+  width: 90%;
+  max-width: 500px;
+  max-height: 85vh;
+  overflow-y: auto;
+  border-radius: var(--radius-xl);
+  padding: 35px 35px 25px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--white);
+  box-shadow: 0 15px 50px rgba(0,0,0,0.5);
+  animation: slideUpModal 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  scrollbar-width: thin;
+  scrollbar-color: var(--red) transparent;
+}
+
+/* Custom Webkit Scrollbar */
+.tour-modal::-webkit-scrollbar {
+  width: 6px;
+}
+.tour-modal::-webkit-scrollbar-track {
+  background: transparent;
+}
+.tour-modal::-webkit-scrollbar-thumb {
+  background-color: var(--red);
+  border-radius: 10px;
+}
+
+@keyframes slideUpModal {
+  0% { transform: translateY(50px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+.tour-modal h2 {
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  color: var(--white);
+}
+
+.tour-modal-desc {
+  color: #a1a1aa;
+  margin-bottom: 30px;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.tour-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 30px;
+  position: relative;
+}
+
+.tour-timeline::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 10px;
+  bottom: 20px;
+  width: 2px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.timeline-step {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  position: relative;
+  z-index: 2;
+}
+
+.step-num {
+  width: 30px;
+  height: 30px;
+  background: var(--red);
+  color: var(--white);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 5px #111;
+}
+
+.timeline-step h4 {
+  color: var(--gold);
+  margin-bottom: 4px;
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 700;
+}
+
+.timeline-step p {
+  color: #d1d5db;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.tour-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+  margin-top: 10px;
+  padding-top: 25px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

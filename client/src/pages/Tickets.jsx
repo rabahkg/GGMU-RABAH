@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react'
-import { FaCalendarAlt, FaClock, FaMapMarkerAlt, FaTicketAlt, FaPrint, FaMobileAlt, FaWheelchair, FaTrophy } from 'react-icons/fa'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
+import { FaCalendarAlt, FaClock, FaMapMarkerAlt, FaTicketAlt, FaPrint, FaMobileAlt, FaWheelchair, FaTrophy, FaSearch, FaFilter, FaSortAmountDown } from 'react-icons/fa'
 import './Tickets.css'
 
 const TICKETS = [
@@ -20,7 +22,12 @@ const CATEGORIES = ['All', 'Standard', 'Premium', 'Family']
 const Tickets = () => {
   const [tickets, setTickets] = useState([])
   const [activeCategory, setActiveCategory] = useState('All')
+  const [searchTerm, setSearchTerm] = useState('')
+  const [sortOrder, setSortOrder] = useState('Date: Earliest')
   const [toast, setToast] = useState(null)
+  const navigate = useNavigate()
+  const location = useLocation()
+  const { user } = useAuth()
 
   useEffect(() => {
     fetch('/api/tickets')
@@ -29,13 +36,36 @@ const Tickets = () => {
       .catch(() => setTickets(TICKETS)) // Fallback to our local constant if server is off
   }, [])
 
-  const filteredTickets = activeCategory === 'All' 
-    ? tickets 
-    : tickets.filter(t => t.category === activeCategory)
+  const getFilteredTickets = () => {
+    let filtered = activeCategory === 'All' 
+      ? tickets 
+      : tickets.filter(t => t.category === activeCategory)
+    
+    if (searchTerm) {
+      filtered = filtered.filter(t => t.opponent.toLowerCase().includes(searchTerm.toLowerCase()))
+    }
+    
+    if (sortOrder === 'Price: Low to High') {
+      filtered.sort((a,b) => a.price - b.price)
+    } else if (sortOrder === 'Price: High to Low') {
+      filtered.sort((a,b) => b.price - a.price)
+    }
+    
+    return filtered
+  }
+
+  const filteredTickets = getFilteredTickets()
 
   const handleBooking = (match) => {
-    setToast(`Success! Your request for ${match.opponent} tickets has been received. Check your email for further instructions.`)
-    setTimeout(() => setToast(null), 5000)
+    if (!user) {
+      setToast('Please login to book tickets!');
+      setTimeout(() => {
+        setToast(null);
+        navigate('/login', { state: { from: location.pathname } });
+      }, 1500);
+      return;
+    }
+    navigate('/ticket-checkout', { state: { ticket: match } })
   }
 
   return (
@@ -53,8 +83,29 @@ const Tickets = () => {
 
       <section className="section-sm filter-section">
         <div className="container">
+          <div className="store-controls" style={{marginBottom: '20px'}}>
+            <div className="search-box">
+              <FaSearch />
+              <input 
+                type="text" 
+                placeholder="Search opponent..." 
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+            
+            <div className="sort-box">
+              <FaSortAmountDown />
+              <select value={sortOrder} onChange={(e) => setSortOrder(e.target.value)}>
+                <option>Date: Earliest</option>
+                <option>Price: Low to High</option>
+                <option>Price: High to Low</option>
+              </select>
+            </div>
+          </div>
+
           <div className="filters">
-            <span className="filter-label">Filter by:</span>
+            <span className="filter-label"><FaFilter /> Category:</span>
             {CATEGORIES.map(cat => (
               <button 
                 key={cat} 
