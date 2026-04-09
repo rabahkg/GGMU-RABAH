@@ -42,6 +42,12 @@ export const AuthProvider = ({ children }) => {
   const login = async (email, password) => {
     try {
       const res = await api.post('/auth/login', { email, password });
+      
+      // Check for 2-Step OTP requirement
+      if (res.data.requireOTP) {
+        return res.data; // Return { requireOTP: true, userId: ... }
+      }
+
       const { user: userData, token: jwtToken } = res.data;
       setUser(userData);
       setToken(jwtToken);
@@ -53,6 +59,28 @@ export const AuthProvider = ({ children }) => {
     } catch (err) {
       console.error('Login error:', err.response || err);
       const msg = err.response?.data?.message || 'User Access Error: Check Server';
+      toast.error(msg);
+      throw msg;
+    }
+  };
+
+  const verifyLoginOTP = async (userId, otp) => {
+    try {
+      const res = await api.post('/auth/verify-otp', { userId, otp });
+      const { user: userData, token: jwtToken } = res.data;
+      
+      if (jwtToken) {
+          setUser(userData);
+          setToken(jwtToken);
+          localStorage.setItem('mufc_user', JSON.stringify(userData));
+          localStorage.setItem('mufc_token', jwtToken);
+          api.defaults.headers.common['Authorization'] = `Bearer ${jwtToken}`;
+          toast.success(`Verified! Welcome, ${userData.name}`);
+          return true;
+      }
+      return false;
+    } catch (err) {
+      const msg = err.response?.data?.message || 'Invalid OTP Code';
       toast.error(msg);
       throw msg;
     }
@@ -88,7 +116,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, register, login, adminLogin, logout, loading }}>
+    <AuthContext.Provider value={{ user, token, register, login, verifyLoginOTP, adminLogin, logout, loading }}>
       {!loading && children}
     </AuthContext.Provider>
   );

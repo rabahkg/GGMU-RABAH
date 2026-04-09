@@ -12,8 +12,8 @@ const Checkout = () => {
   
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
-  const [email, setEmail] = useState(user?.email || '');
-  const [customerName, setCustomerName] = useState(user?.name || '');
+  const [email, setEmail] = useState(user?.role === 'admin' ? '' : user?.email || '');
+  const [customerName, setCustomerName] = useState(user?.role === 'admin' ? '' : user?.name || '');
   const [shippingAddress, setShippingAddress] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('UPI');
   const [upiId, setUpiId] = useState('');

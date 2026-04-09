@@ -3,8 +3,11 @@ const cors = require('cors');
 const dotenv = require('dotenv');
 const connectDB = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
-const OrderV2 = require('./models/Order');
+const OrderVFinal = require('./models/Order');
 const User = require('./models/User');
+const Match = require('./models/Match');
+const Product = require('./models/Product');
+const Tour = require('./models/Tour');
 
 // Load env vars
 dotenv.config();
@@ -103,7 +106,7 @@ app.post('/api/checkout/secure', async (req, res) => {
     const total = items.reduce((sum, item) => sum + (parseFloat(item.price) || 0), 0);
     
     // Create the order in MongoDB with minimal mapping (relies on strict: false in Order.js)
-    const order = await OrderV2.create({
+    const order = await OrderVFinal.create({
       user: userId || null,
       customerName: customerName || 'Fan',
       email: email || 'guest@mufc.com',
@@ -130,7 +133,7 @@ app.post('/api/checkout/secure', async (req, res) => {
 
 app.get('/api/orders/user/:userId', async (req, res) => {
   try {
-    const orders = await OrderV2.find({ user: req.params.userId }).sort({ createdAt: -1 });
+    const orders = await OrderVFinal.find({ user: req.params.userId }).sort({ createdAt: -1 });
     res.json(orders);
   } catch (error) {
     res.status(500).json({ success: false, message: 'Failed to fetch orders' });
@@ -139,20 +142,29 @@ app.get('/api/orders/user/:userId', async (req, res) => {
 
 app.get('/api/admin/orders', async (req, res) => {
   try {
-    const orders = await OrderV2.find().sort({ createdAt: -1 });
+    const orders = await OrderVFinal.find().sort({ createdAt: -1 });
     res.json({ success: true, data: orders });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Failed to fetch all orders' });
   }
 });
 
+app.delete('/api/admin/orders/:id', async (req, res) => {
+  try {
+    await OrderVFinal.findByIdAndDelete(req.params.id);
+    res.json({ success: true, message: 'Order deleted successfully' });
+  } catch (error) {
+    res.status(500).json({ success: false, message: 'Failed to delete order' });
+  }
+});
+
 app.get('/api/admin/analytics', async (req, res) => {
   try {
     const totalUsers = await User.countDocuments();
-    const totalOrders = await OrderV2.countDocuments();
+    const totalOrders = await OrderVFinal.countDocuments();
     
     // Aggregation for Total Sales
-    const salesData = await OrderV2.aggregate([
+    const salesData = await OrderVFinal.aggregate([
       { $group: { _id: null, totalSales: { $sum: "$totalAmount" } } }
     ]);
     const totalSales = salesData[0]?.totalSales || 0;
@@ -181,6 +193,63 @@ app.get('/api/admin/analytics', async (req, res) => {
   } catch (error) {
     res.status(500).json({ success: false, message: 'Failed to fetch analytics' });
   }
+});
+
+// --- ADMIN: MATCH MANAGEMENT ---
+app.post('/api/admin/matches', async (req, res) => {
+  try {
+    const match = await Match.create(req.body);
+    res.json({ success: true, data: match });
+  } catch (e) { res.status(500).json({ success: false, message: e.message }) }
+});
+
+app.get('/api/admin/matches', async (req, res) => {
+  try {
+    const matches = await Match.find().sort({ date: 1 });
+    res.json({ success: true, data: matches });
+  } catch (e) { res.status(500).json({ success: false, message: e.message }) }
+});
+
+// --- ADMIN: PRODUCT MANAGEMENT ---
+app.post('/api/admin/products', async (req, res) => {
+  try {
+    const product = await Product.create(req.body);
+    res.json({ success: true, data: product });
+  } catch (e) { res.status(500).json({ success: false, message: e.message }) }
+});
+
+app.get('/api/admin/products', async (req, res) => {
+  try {
+    const products = await Product.find().sort({ createdAt: -1 });
+    res.json({ success: true, data: products });
+  } catch (e) { res.status(500).json({ success: false, message: e.message }) }
+});
+
+// --- ADMIN: TOUR MANAGEMENT ---
+app.post('/api/admin/tours', async (req, res) => {
+  try {
+    const tour = await Tour.create(req.body);
+    res.json({ success: true, data: tour });
+  } catch (e) { res.status(500).json({ success: false, message: e.message }) }
+});
+
+app.get('/api/admin/tours', async (req, res) => {
+  try {
+    const tours = await Tour.find().sort({ date: 1 });
+    res.json({ success: true, data: tours });
+  } catch (e) { res.status(500).json({ success: false, message: e.message }) }
+});
+
+// --- LIVE RUSH MONITOR ---
+app.get('/api/admin/live-monitor', (req, res) => {
+  // Simulate distributed real-time metrics for ticket rush
+  const metrics = {
+    activeUsers: Math.floor(Math.random() * 500) + 1200, // High load
+    ticketDepletionRate: (Math.random() * 5).toFixed(2), // seats per sec
+    serverLoad: `${Math.floor(Math.random() * 20) + 40}%`,
+    targetMatch: "Manchester City (Home - FA Cup)"
+  };
+  res.json({ success: true, metrics });
 });
 
 app.get('/api/health', (req, res) => res.json({ status: 'OK', message: 'MUFC API running' }));

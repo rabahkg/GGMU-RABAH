@@ -6,9 +6,12 @@ import './Login.css';
 
 const Login = () => {
   const [formData, setFormData] = useState({ email: '', password: '' });
+  const [otp, setOtp] = useState('');
+  const [showOTP, setShowOTP] = useState(false);
+  const [userId, setUserId] = useState(null);
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
+  const { login, verifyLoginOTP } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -28,12 +31,37 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setErrors({});
+    
+    if (showOTP) {
+        if (!otp || otp.length < 6) {
+            setErrors({ otp: 'Please enter valid 6-digit OTP' });
+            return;
+        }
+        setLoading(true);
+        try {
+            await verifyLoginOTP(userId, otp);
+            const from = location.state?.from || '/';
+            navigate(from);
+        } catch (err) {
+            setErrors({ otp: 'Invalid or expired OTP' });
+        } finally {
+            setLoading(false);
+        }
+        return;
+    }
+
     if (!validateForm()) return;
     setLoading(true);
     try {
-      await login(formData.email, formData.password);
-      const from = location.state?.from || '/';
-      navigate(from);
+      const response = await login(formData.email, formData.password);
+      if (response && response.requireOTP) {
+          setShowOTP(true);
+          setUserId(response.userId);
+      } else {
+          const from = location.state?.from || '/';
+          navigate(from);
+      }
     } catch (err) {
       setErrors({ server: typeof err === 'string' ? err : 'Authentication failed' });
     } finally {
@@ -63,24 +91,45 @@ const Login = () => {
           <form onSubmit={handleSubmit} className="login-form">
             {errors.server && <div className="alert error-alert">{errors.server}</div>}
             
-            <div className={`form-field ${errors.email ? 'error' : ''}`}>
-              <label><FaEnvelope /> Email Address</label>
-              <div className="input-wrapper">
-                <input type="email" name="email" placeholder="fan@mufc.com" value={formData.email} onChange={handleChange} autoComplete="email" />
-              </div>
-              {errors.email && <span className="error-text">{errors.email}</span>}
-            </div>
+            {!showOTP ? (
+              <>
+                <div className={`form-field ${errors.email ? 'error' : ''}`}>
+                  <label><FaEnvelope /> Email Address</label>
+                  <div className="input-wrapper">
+                    <input type="email" name="email" placeholder="fan@mufc.com" value={formData.email} onChange={handleChange} autoComplete="email" />
+                  </div>
+                  {errors.email && <span className="error-text">{errors.email}</span>}
+                </div>
 
-            <div className={`form-field ${errors.password ? 'error' : ''}`}>
-              <label><FaLock /> Password</label>
-              <div className="input-wrapper">
-                <input type="password" name="password" placeholder="••••••••" value={formData.password} onChange={handleChange} autoComplete="current-password" />
-              </div>
-              {errors.password && <span className="error-text">{errors.password}</span>}
-            </div>
+                <div className={`form-field ${errors.password ? 'error' : ''}`}>
+                  <label><FaLock /> Password</label>
+                  <div className="input-wrapper">
+                    <input type="password" name="password" placeholder="••••••••" value={formData.password} onChange={handleChange} autoComplete="current-password" />
+                  </div>
+                  {errors.password && <span className="error-text">{errors.password}</span>}
+                </div>
+              </>
+            ) : (
+                <div className={`form-field ${errors.otp ? 'error' : ''}`}>
+                  <label><FaShieldAlt /> Enter 6-Digit Verification Code</label>
+                  <div className="input-wrapper">
+                    <input 
+                      type="text" 
+                      name="otp" 
+                      placeholder="000000" 
+                      value={otp} 
+                      onChange={(e) => setOtp(e.target.value.replace(/\D/g,''))} 
+                      maxLength="6"
+                      style={{ fontSize: '2rem', textAlign: 'center', letterSpacing: '8px' }}
+                    />
+                  </div>
+                  {errors.otp && <span className="error-text">{errors.otp}</span>}
+                  <p className="resend-text">Code sent to <strong>{formData.email}</strong></p>
+                </div>
+            )}
 
             <button type="submit" className="submit-btn" disabled={loading}>
-              {loading ? 'Signing In...' : <>Sign In <FaArrowRight /></>}
+              {loading ? 'Processing...' : showOTP ? 'Verify OTP' : <>Sign In <FaArrowRight /></>}
             </button>
           </form>
 
