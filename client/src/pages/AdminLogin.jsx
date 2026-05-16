@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { FaShieldAlt, FaLock, FaArrowRight, FaSignInAlt } from 'react-icons/fa';
-import './Login.css';
+import { FaShieldAlt, FaLock } from 'react-icons/fa';
+import { motion } from 'framer-motion';
+import './AdminLogin.css';
 
 const AdminLogin = () => {
   const [formData, setFormData] = useState({ email: '', password: '' });
@@ -14,7 +15,7 @@ const AdminLogin = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.email || !formData.password) {
-      setErrors({ server: 'Please provide admin access credentials' });
+      setErrors({ server: 'VALIDATION_FAILED: STAFF_ID_REQUIRED' });
       return;
     }
     setLoading(true);
@@ -22,7 +23,7 @@ const AdminLogin = () => {
       await adminLogin(formData.email, formData.password);
       navigate('/admin/dashboard'); 
     } catch (err) {
-      setErrors({ server: typeof err === 'string' ? err : 'Admin Access Denied' });
+      setErrors({ server: typeof err === 'string' ? err : 'ACCESS_DENIED: UNAUTHORIZED' });
     } finally {
       setLoading(false);
     }
@@ -31,44 +32,60 @@ const AdminLogin = () => {
   const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
 
   return (
-    <div className="login-page admin-portal">
-      <div className="login-container">
-        <div className="login-card admin-card animate-fade-in">
-          <div className="login-header">
-             <div className="admin-icon-box">
-                <FaShieldAlt />
-             </div>
-             <h2>ADMIN ACCESS</h2>
-             <p>Official Access Portal for Manchester United Staff</p>
+    <div className="admin-portal-premium">
+      <div className="admin-bg-overlay"></div>
+      <div className="admin-mesh"></div>
+      
+      <motion.div 
+        className="admin-container-p"
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+      >
+        <div className="admin-card-p">
+          <div className="admin-header-icon">
+            <FaShieldAlt />
           </div>
+          <h1>STAFF ACCESS</h1>
+          <p>Manchester United Administrative Command Portal</p>
 
-          <form onSubmit={handleSubmit} className="login-form">
-            {errors.server && <div className="alert error-alert">{errors.server}</div>}
+          <form onSubmit={handleSubmit} className="admin-form-p" autoComplete="off">
+            {errors.server && <div className="admin-alert-p">{errors.server}</div>}
             
-            <div className="form-field">
-              <label>Staff ID / Login ID</label>
-              <div className="input-wrapper">
-                <input type="text" name="email" value={formData.email} onChange={handleChange} placeholder="e.g. 799401" />
-              </div>
+            <div className="admin-field-p">
+              <label>STAFF IDENTIFIER</label>
+              <input 
+                type="text" 
+                name="email" 
+                value={formData.email} 
+                onChange={handleChange} 
+                placeholder="Staff ID (e.g. 799401)" 
+                autoComplete="off"
+              />
             </div>
 
-            <div className="form-field">
-              <label>Admin Access Code</label>
-              <div className="input-wrapper">
-                <input type="password" name="password" value={formData.password} onChange={handleChange} placeholder="••••••••" />
-              </div>
+            <div className="admin-field-p">
+              <label>SECURITY ACCESS CODE</label>
+              <input 
+                type="password" 
+                name="password" 
+                value={formData.password} 
+                onChange={handleChange} 
+                placeholder="••••••••" 
+                autoComplete="new-password"
+              />
             </div>
 
-            <button type="submit" className="submit-btn admin-btn" disabled={loading}>
-              <FaSignInAlt /> {loading ? 'Validating...' : 'Unlock Portal'}
+            <button type="submit" className="admin-btn-p" disabled={loading}>
+              <FaLock /> <span>{loading ? 'AUTHENTICATING...' : 'UNLOCK PORTAL'}</span>
             </button>
           </form>
 
-          <div className="login-footer">
-            <p className="clickable" style={{color: '#94a3b8'}} onClick={() => navigate('/login')}>Back to Fan Portal</p>
+          <div className="admin-footer-p">
+            <span onClick={() => navigate('/login')}>RETURN TO FAN PORTAL</span>
           </div>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 };

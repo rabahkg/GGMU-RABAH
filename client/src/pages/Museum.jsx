@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useCart } from '../context/CartContext';
-import { FaTrophy, FaUserAlt, FaStar, FaGlobeAmericas, FaAward, FaMedal, FaTshirt } from 'react-icons/fa';
+import { FaTrophy, FaUserAlt, FaStar, FaGlobeAmericas, FaAward, FaMedal, FaTshirt, FaChevronRight, FaTimes, FaMapMarkerAlt, FaHistory, FaWalking } from 'react-icons/fa';
 import './Museum.css';
 
 const Museum = () => {
@@ -10,13 +11,10 @@ const Museum = () => {
   const [activeTab, setActiveTab] = useState('trophies');
   const { addToCart } = useCart();
   const [toast, setToast] = useState(null);
-
   const [showTourChart, setShowTourChart] = useState(false);
   const navigate = useNavigate();
 
-  const handleBookTour = () => {
-    setShowTourChart(true);
-  };
+  const handleBookTour = () => setShowTourChart(true);
 
   const handleConfirmBooking = () => {
     addToCart({ id: 'TOUR-1', name: 'Stadium Tour', category: 'Experience', price: 25.00, type: 'tour' });
@@ -51,142 +49,207 @@ const Museum = () => {
       .catch(err => console.error('Error fetching dressing room:', err));
   }, []);
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: { opacity: 1, transition: { staggerChildren: 0.1 } }
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } }
+  };
+
   return (
     <div className="museum-page">
-      {toast && <div className="global-toast">{toast}</div>}
+      <AnimatePresence>
+        {toast && (
+          <motion.div 
+            className="global-toast"
+            initial={{ y: 50, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 50, opacity: 0 }}
+          >
+            {toast}
+          </motion.div>
+        )}
+      </AnimatePresence>
       
-      {showTourChart && (
-        <div className="tour-modal-overlay">
-          <div className="tour-modal">
-            <h2>Stadium Tour Experience</h2>
-            <p className="tour-modal-desc">Your 90-minute complete guided journey through Old Trafford.</p>
-            
-            <div className="tour-timeline">
-              <div className="timeline-step">
-                <span className="step-num">1</span>
-                <div>
-                  <h4>Arrival & Museum Check-in</h4>
-                  <p>Access the historical museum and start your journey among the Legends.</p>
+      <AnimatePresence>
+        {showTourChart && (
+          <motion.div 
+            className="tour-modal-overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <motion.div 
+              className="tour-modal-premium"
+              initial={{ scale: 0.9, y: 50, opacity: 0 }}
+              animate={{ scale: 1, y: 0, opacity: 1 }}
+              exit={{ scale: 0.9, y: 50, opacity: 0 }}
+            >
+              <button className="close-tour" onClick={() => setShowTourChart(false)}><FaTimes /></button>
+              
+              <div className="tour-modal-left">
+                <div className="tour-img-decor">
+                  <img src="https://images.unsplash.com/photo-1522770179533-24471fcdba45?q=80&w=1000" alt="Stadium" />
                 </div>
               </div>
-              <div className="timeline-step">
-                <span className="step-num">2</span>
-                <div>
-                  <h4>Players' Dressing Room</h4>
-                  <p>Take a seat in your favorite player's matchday spot.</p>
-                </div>
-              </div>
-              <div className="timeline-step">
-                <span className="step-num">3</span>
-                <div>
-                  <h4>The Tunnel & Pitchside</h4>
-                  <p>Walk out of the tunnel and experience the roar of the 'Theater of Dreams'.</p>
-                </div>
-              </div>
-              <div className="timeline-step">
-                <span className="step-num">4</span>
-                <div>
-                  <h4>Directors' Box</h4>
-                  <p>Enjoy the breathtaking VIP panoramic view of the entire stadium.</p>
-                </div>
-              </div>
-              <div className="timeline-step">
-                <span className="step-num">5</span>
-                <div>
-                  <h4>Megastore Finish</h4>
-                  <p>End the tour at the massive United Megastore to collect your memorabilia.</p>
-                </div>
-              </div>
-            </div>
 
-            <div className="tour-modal-actions">
-              <button className="btn btn-classic-modern" onClick={() => setShowTourChart(false)}>Cancel</button>
-              <button className="btn btn-classic-modern btn-red" onClick={handleConfirmBooking}>Accept & Pay (£25.00)</button>
-            </div>
-          </div>
-        </div>
-      )}
+              <div className="tour-modal-right">
+                <span className="label">EXCLUSIVE EXPERIENCE</span>
+                <h2>STADIUM TOUR</h2>
+                <p className="tour-subtitle">A 90-minute journey through the heart of Old Trafford.</p>
+                
+                <div className="tour-timeline-premium">
+                  {[
+                    { title: 'Historical Museum', desc: 'Journey through 140+ years of glory.' },
+                    { title: 'The Dressing Room', desc: 'Sit in the seats of the elite.' },
+                    { title: 'The Tunnel Walk', desc: 'Feel the roar of the Theater of Dreams.' },
+                    { title: 'Pitchside Access', desc: 'Stand on the hallowed turf.' }
+                  ].map((step, i) => (
+                    <div key={i} className="tour-step-p">
+                      <div className="step-circle">{i + 1}</div>
+                      <div className="step-info">
+                        <h4>{step.title}</h4>
+                        <p>{step.desc}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="tour-footer">
+                  <div className="tour-price">
+                    <span>PRICE</span>
+                    <h3>£25.00</h3>
+                  </div>
+                  <button className="btn-premium" onClick={handleConfirmBooking}>
+                    <span>RESERVE TOUR</span>
+                    <FaChevronRight />
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <div className="page-hero museum-hero">
-        <div className="museum-hero-bg" />
+        <div className="page-hero-overlay"></div>
         <div className="page-hero-content container">
-          <span className="label">History & Heritage</span>
-          <h1>TROPHY HALL <span>& DRESSING ROOM</span></h1>
-          <p>Explore the glorious history of Manchester United and walk in the footsteps of legends.</p>
+          <motion.span 
+            className="label"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+          >
+            HISTORY & HERITAGE
+          </motion.span>
+          <motion.h1
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+          >
+            TROPHY HALL <span>& LEGENDS</span>
+          </motion.h1>
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+          >
+            Experience the unprecedented legacy of the world's most iconic football club.
+          </motion.p>
         </div>
       </div>
 
-      <section className="section museum-content">
+      <section className="section museum-main">
         <div className="container">
-          <div className="museum-tabs">
+          <div className="museum-nav">
             <button 
-              className={`tab-btn ${activeTab === 'trophies' ? 'active' : ''}`}
+              className={`m-nav-btn ${activeTab === 'trophies' ? 'active' : ''}`}
               onClick={() => setActiveTab('trophies')}
             >
-              <FaTrophy /> Trophy Room
+              <FaTrophy /> <span>TROPHY ROOM</span>
             </button>
             <button 
-              className={`tab-btn ${activeTab === 'dressing' ? 'active' : ''}`}
+              className={`m-nav-btn ${activeTab === 'dressing' ? 'active' : ''}`}
               onClick={() => setActiveTab('dressing')}
             >
-              <FaTshirt /> Dressing Room
+              <FaTshirt /> <span>DRESSING ROOM</span>
             </button>
           </div>
 
-          {activeTab === 'trophies' && (
-            <div className="trophy-hall-section">
-              <div className="trophy-grid">
+          <motion.div 
+            className="museum-view"
+            key={activeTab}
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            {activeTab === 'trophies' ? (
+              <motion.div 
+                className="trophy-grid-premium"
+                variants={containerVariants}
+                initial="hidden"
+                animate="visible"
+              >
                 {trophies.map(trophy => (
-                  <div key={trophy.id} className="trophy-card">
-                    <div className="trophy-icon">{trophy.icon}</div>
-                    <div className="trophy-count">{trophy.count}</div>
+                  <motion.div key={trophy.id} className="trophy-card-p" variants={itemVariants}>
+                    <div className="t-icon-box">{trophy.icon}</div>
+                    <div className="t-count">{trophy.count}</div>
                     <h3>{trophy.name}</h3>
                     <p>{trophy.description}</p>
-                    <div className="trophy-years">{trophy.years}</div>
-                  </div>
+                    <div className="t-years">{trophy.years}</div>
+                  </motion.div>
                 ))}
-              </div>
-            </div>
-          )}
+              </motion.div>
+            ) : (
+              <div className="dressing-room-premium">
+                <div className="dr-header">
+                  <span className="label">FIRST TEAM INNER SANCTUM</span>
+                  <h2>THE DRESSING ROOM</h2>
+                  <p>A rare look into where legends prepare for battle.</p>
+                </div>
 
-          {activeTab === 'dressing' && (
-            <div className="dressing-room-section">
-              <div className="section-header">
-                <span className="label">First Team</span>
-                <h2>PLAYERS' DRESSING ROOM</h2>
-                <p>Get a rare glimpse into the inner sanctum where the players prepare for matchday.</p>
-              </div>
-
-              <div className="locker-grid">
-                {dressingRoom.map(item => (
-                  <div key={item.id} className="locker-card">
-                    <div className="locker-top">
-                      <span className="locker-number">{item.number}</span>
-                      <span className="locker-pos">{item.position}</span>
-                    </div>
-                    <div className="locker-main">
+                <motion.div 
+                  className="locker-grid-premium"
+                  variants={containerVariants}
+                  initial="hidden"
+                  animate="visible"
+                >
+                  {dressingRoom.map(item => (
+                    <motion.div key={item.id} className="locker-card-p" variants={itemVariants}>
+                      <div className="l-number">{item.number}</div>
+                      <div className="l-pos">{item.position}</div>
                       <h3>{item.player}</h3>
-                      <div className="locker-nationality">{item.nationality}</div>
-                    </div>
-                    <div className="locker-footer">
-                      {item.locker}
-                    </div>
-                    <div className="locker-jersey-decor"><FaTshirt /></div>
-                  </div>
-                ))}
+                      <div className="l-nationality">{item.nationality}</div>
+                      <div className="l-footer">{item.locker}</div>
+                      <FaTshirt className="l-decor" />
+                    </motion.div>
+                  ))}
+                </motion.div>
               </div>
-            </div>
-          )}
+            )}
+          </motion.div>
         </div>
       </section>
 
-      <section className="section-sm museum-info">
+      <section className="section museum-cta">
         <div className="container">
-          <div className="museum-cta-card">
-            <div className="m-cta-text">
-              <h2>BOOK A GUIDED TOUR</h2>
-              <p>Experience the full stadium tour including the players' tunnel, press room, and pitchside.</p>
+          <div className="cta-premium-card">
+            <div className="cta-content">
+              <span className="label">GO BEHIND THE SCENES</span>
+              <h2>WALK IN THEIR FOOTSTEPS</h2>
+              <p>Book your stadium tour today and experience the magic of the Theatre of Dreams firsthand.</p>
+              <div className="cta-actions">
+                 <div className="cta-feat"><FaMapMarkerAlt /> SIR MATT BUSBY WAY</div>
+                 <div className="cta-feat"><FaHistory /> 90 MIN TOUR</div>
+                 <div className="cta-feat"><FaWalking /> GUIDED EXPERIENCE</div>
+              </div>
             </div>
-            <button className="btn btn-classic-modern btn-gold" onClick={handleBookTour}>Book Tour Now</button>
+            <button className="btn-premium" onClick={handleBookTour}>
+              <span>BOOK TOUR NOW</span>
+              <FaChevronRight />
+            </button>
           </div>
         </div>
       </section>

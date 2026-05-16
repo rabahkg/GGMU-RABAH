@@ -1,0 +1,274 @@
+:root {
+  --mufc-red: #DA291C;
+  --bg-black: #050505;
+  --surface-black: #0D0D0D;
+  --border-color: #1A1A1A;
+  --text-muted: #888;
+  --transition-expert: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.login-page-premium {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-black);
+  position: relative;
+  padding: 40px 20px;
+  overflow-x: hidden;
+}
+
+.login-bg-overlay {
+  position: absolute;
+  inset: 0;
+  background: url('https://images.unsplash.com/photo-1504450758481-7338eba7524a?q=80&w=2000') center/cover;
+  opacity: 0.15;
+  filter: grayscale(1);
+  pointer-events: none;
+}
+
+.login-container-p {
+  width: 100%;
+  max-width: 1100px;
+  position: relative;
+  z-index: 10;
+}
+
+.login-card-p {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  background: var(--surface-black);
+  border: 1px solid var(--border-color);
+  border-radius: 40px;
+  overflow: hidden;
+  box-shadow: 0 50px 100px rgba(0,0,0,0.9);
+}
+
+/* ── SIDEBAR ── */
+.login-sidebar {
+  background: linear-gradient(180deg, #150505 0%, #000 100%);
+  padding: 80px 60px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-right: 1px solid var(--border-color);
+  position: relative;
+}
+
+.sidebar-logo img {
+  width: 100px;
+  filter: drop-shadow(0 0 30px rgba(218, 41, 28, 0.4));
+}
+
+.sidebar-content h2 {
+  font-family: 'Oswald', sans-serif;
+  font-size: 4rem;
+  font-weight: 900;
+  line-height: 0.9;
+  margin-bottom: 25px;
+  color: #fff;
+  letter-spacing: -1px;
+}
+
+.sidebar-content p {
+  color: #aaa;
+  font-size: 1rem;
+  line-height: 1.8;
+  max-width: 300px;
+}
+
+.sidebar-footer {
+  font-size: 0.8rem;
+  font-weight: 900;
+  color: var(--mufc-red);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+/* ── MAIN AREA ── */
+.login-main {
+  padding: 80px 100px;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.login-header-p {
+  margin-bottom: 50px;
+}
+
+.p-label {
+  font-size: 0.75rem;
+  font-weight: 900;
+  color: var(--mufc-red);
+  letter-spacing: 3px;
+  margin-bottom: 15px;
+  display: block;
+}
+
+.login-header-p h1 {
+  font-family: 'Oswald', sans-serif;
+  font-size: 3.5rem;
+  font-weight: 900;
+  color: #fff;
+  margin-bottom: 10px;
+  line-height: 1;
+}
+
+.login-header-p p {
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+
+/* ── FORM ── */
+.p-form {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.p-field {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.p-field label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #666;
+  letter-spacing: 1.5px;
+}
+
+.p-field input {
+  background: #080808;
+  border: 1px solid #1a1a1a;
+  padding: 18px 25px;
+  border-radius: 15px;
+  color: #fff;
+  font-size: 1.1rem;
+  transition: var(--transition-expert);
+}
+
+.p-field input:focus {
+  outline: none;
+  border-color: var(--mufc-red);
+  background: #0c0000;
+  box-shadow: 0 0 20px rgba(218, 41, 28, 0.1);
+}
+
+.p-field.error input {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.05);
+}
+
+.p-error-hint {
+  font-size: 0.8rem;
+  color: #ef4444;
+  font-weight: 600;
+}
+
+.p-form-actions {
+  margin-top: 15px;
+}
+
+.btn-premium {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  background: var(--mufc-red);
+  color: #fff;
+  border: none;
+  padding: 20px 40px;
+  border-radius: 15px;
+  font-weight: 900;
+  font-size: 1rem;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: var(--transition-expert);
+}
+
+.btn-premium:hover:not(:disabled) {
+  background: #fff;
+  color: #000;
+  transform: translateY(-5px);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+}
+
+.btn-premium:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ── FOOTER ── */
+.p-login-footer {
+  margin-top: 60px;
+  border-top: 1px solid #111;
+  padding-top: 40px;
+  text-align: center;
+}
+
+.p-login-footer p {
+  font-size: 1rem;
+  color: var(--text-muted);
+  margin-bottom: 25px;
+}
+
+.p-login-footer a {
+  color: var(--mufc-red);
+  text-decoration: none;
+  font-weight: 900;
+  transition: var(--transition-expert);
+}
+
+.p-login-footer a:hover {
+  color: #fff;
+}
+
+.p-footer-links {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+}
+
+.p-home-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #444;
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  transition: var(--transition-expert);
+}
+
+.p-home-link:hover {
+  color: #fff;
+}
+
+/* RESPONSIVE */
+@media (max-width: 1200px) {
+  .login-card-p { max-width: 900px; }
+  .login-main { padding: 60px; }
+  .login-sidebar { padding: 60px 40px; }
+}
+
+@media (max-width: 991px) {
+  .login-card-p { grid-template-columns: 1fr; }
+  .login-sidebar { display: none; }
+  .login-main { padding: 60px 40px; }
+  .login-header-p h1 { font-size: 2.8rem; }
+}
+
+@media (max-width: 576px) {
+  .login-main { padding: 40px 20px; }
+  .p-footer-links { flex-direction: column; gap: 20px; }
+  .login-header-p h1 { font-size: 2.2rem; }
+}

@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { motion, AnimatePresence } from 'framer-motion'
 import { useAuth } from '../context/AuthContext'
-import { FaCalendarAlt, FaClock, FaMapMarkerAlt, FaTicketAlt, FaPrint, FaMobileAlt, FaWheelchair, FaTrophy, FaSearch, FaFilter, FaSortAmountDown } from 'react-icons/fa'
+import { FaCalendarAlt, FaClock, FaMapMarkerAlt, FaTicketAlt, FaPrint, FaMobileAlt, FaWheelchair, FaTrophy, FaSearch, FaFilter, FaSortAmountDown, FaArrowRight, FaChevronRight } from 'react-icons/fa'
 import './Tickets.css'
 
 const TICKETS = [
@@ -33,12 +34,12 @@ const Tickets = () => {
     fetch('/api/tickets')
       .then(res => res.json())
       .then(data => setTickets(data))
-      .catch(() => setTickets(TICKETS)) // Fallback to our local constant if server is off
+      .catch(() => setTickets(TICKETS))
   }, [])
 
   const getFilteredTickets = () => {
     let filtered = activeCategory === 'All' 
-      ? tickets 
+      ? [...tickets] 
       : tickets.filter(t => t.category === activeCategory)
     
     if (searchTerm) {
@@ -68,34 +69,81 @@ const Tickets = () => {
     navigate('/ticket-checkout', { state: { ticket: match } })
   }
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: { opacity: 1, transition: { staggerChildren: 0.1 } }
+  };
+
   return (
     <div className="tickets-page">
-      {toast && <div className="toast">{toast}</div>}
+      <AnimatePresence>
+        {toast && (
+          <motion.div 
+            className="global-toast"
+            initial={{ y: 50, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 50, opacity: 0 }}
+          >
+            {toast}
+          </motion.div>
+        )}
+      </AnimatePresence>
       
       <div className="page-hero tickets-hero">
+        <div className="page-hero-overlay"></div>
         <div className="page-hero-content container">
-          <span className="label">Matchday</span>
-          <h1>OFFICIAL <span>TICKET</span> HUB</h1>
-          <p>The only place to secure your official home match tickets for every competition this season.</p>
+          <motion.span 
+            className="label"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+          >
+            THE THEATRE OF DREAMS
+          </motion.span>
+          <motion.h1
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+          >
+            MATCHDAY <span>EXPERIENCE</span>
+          </motion.h1>
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+          >
+            Witness the passion. Secure your seat for the most iconic fixtures in global football.
+          </motion.p>
         </div>
-        <div className="page-hero-decor">TICKETS</div>
       </div>
 
-      <section className="section-sm filter-section">
+      <section className="tickets-controls-section">
         <div className="container">
-          <div className="store-controls" style={{marginBottom: '20px'}}>
-            <div className="search-box">
+          <div className="tickets-controls-grid">
+            <div className="search-wrapper">
               <FaSearch />
               <input 
                 type="text" 
-                placeholder="Search opponent..." 
+                placeholder="Search by opponent..." 
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
             
-            <div className="sort-box">
-              <FaSortAmountDown />
+            <div className="filter-wrapper">
+              <div className="category-list">
+                {CATEGORIES.map(cat => (
+                  <button 
+                    key={cat} 
+                    className={`cat-btn ${activeCategory === cat ? 'active' : ''}`}
+                    onClick={() => setActiveCategory(cat)}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="sort-wrapper">
               <select value={sortOrder} onChange={(e) => setSortOrder(e.target.value)}>
                 <option>Date: Earliest</option>
                 <option>Price: Low to High</option>
@@ -103,85 +151,40 @@ const Tickets = () => {
               </select>
             </div>
           </div>
-
-          <div className="filters">
-            <span className="filter-label"><FaFilter /> Category:</span>
-            {CATEGORIES.map(cat => (
-              <button 
-                key={cat} 
-                className={`filter-btn ${activeCategory === cat ? 'active' : ''}`}
-                onClick={() => setActiveCategory(cat)}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
         </div>
       </section>
 
-      <section className="section tickets-grid-section">
+      <section className="section matches-section">
         <div className="container">
-          <div className="tickets-grid">
-            {filteredTickets.map(t => (
-              <div key={t.id} className="ticket-card">
-                <div className="ticket-header">
-                  <div className={`competition-badge ${t.competition === 'Premier League' ? 'pl' : 'ucl'}`}>
-                    {t.badge}
-                  </div>
-                  <div className="match-competition">{t.competition}</div>
-                </div>
-                
-                <div className="match-teams">
-                  <div className="team home-team">
-                    <img src="https://upload.wikimedia.org/wikipedia/en/7/7a/Manchester_United_FC_crest.svg" alt="Man Utd" />
-                    <span>MAN UTD</span>
-                  </div>
-                  <div className="vs-circle">VS</div>
-                  <div className="team away-team">
-                    <img src={t.vs_badge} alt={t.opponent} />
-                    <span>{t.opponent.split(' ')[0].toUpperCase()}</span>
-                  </div>
-                </div>
-
-                <div className="ticket-details">
-                  <div className="ticket-detail"><FaCalendarAlt /> {t.date}</div>
-                  <div className="ticket-detail"><FaClock /> Kick-off {t.time}</div>
-                  <div className="ticket-detail"><FaMapMarkerAlt /> {t.stand}</div>
-                  <div className="ticket-detail"><FaTicketAlt /> {t.category}</div>
-                </div>
-
-                <div className="ticket-footer">
-                  <div className="ticket-price">From <span>£{t.price}</span></div>
-                  <div className={`ticket-status ${t.availability.toLowerCase().replace(' ','-')}`}>
-                    {t.availability}
-                  </div>
-                </div>
-
-                <div className="ticket-action">
-                  {t.availability === 'Sold Out' ? (
-                    <button className="btn btn-classic-modern btn-sold-out" disabled>Sold Out</button>
-                  ) : (
-                    <button className="btn btn-classic-modern btn-red" onClick={() => handleBooking(t)}>
-                      Book Now
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
+          <motion.div 
+            className="tickets-grid"
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+          >
+            <AnimatePresence mode='popLayout'>
+              {filteredTickets.map(t => (
+                <MatchCard 
+                  key={t.id} 
+                  match={t} 
+                  onBook={handleBooking} 
+                />
+              ))}
+            </AnimatePresence>
+          </motion.div>
         </div>
       </section>
 
-      <section className="section-sm faq-section">
+      <section className="section-sm stadium-info-row">
         <div className="container">
-          <div className="info-grid">
+          <div className="info-cards-grid">
             {[
-              { icon: <FaPrint />, title: 'Print or Mobile', text: 'Your ticket is valid digitally on your phone or as a printout.' },
-              { icon: <FaMobileAlt />, title: 'Arrive Early', text: 'Gates open 90 minutes before kick-off. Enjoy the pre-match atmosphere.' },
-              { icon: <FaWheelchair />, title: 'Accessibility', text: 'Dedicated accessible seating and facilities available throughout the stadium.' },
+              { icon: <FaPrint />, title: 'DIGITAL TICKETING', text: 'Secure mobile tickets delivered instantly to your device.' },
+              { icon: <FaMobileAlt />, title: 'STADIUM APP', text: 'Order food, access your seat, and get live stats in-game.' },
+              { icon: <FaWheelchair />, title: 'ACCESSIBILITY', text: 'Full support for disabled supporters throughout Old Trafford.' },
             ].map(i => (
-              <div key={i.title} className="info-card">
-                <span className="info-icon">{i.icon}</span>
+              <div key={i.title} className="info-card-minimal">
+                <span className="info-icon-m">{i.icon}</span>
                 <h3>{i.title}</h3>
                 <p>{i.text}</p>
               </div>
@@ -193,4 +196,84 @@ const Tickets = () => {
   )
 }
 
-export default Tickets
+const MatchCard = ({ match, onBook }) => {
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } }
+  };
+
+  return (
+    <motion.div 
+      className="match-card"
+      variants={itemVariants}
+      layout
+    >
+      <div className="match-card-top">
+        <div className={`comp-badge ${match.competition === 'Premier League' ? 'pl' : 'ucl'}`}>
+          {match.badge}
+        </div>
+        <span className="comp-name">{match.competition}</span>
+      </div>
+
+      <div className="match-teams-display">
+        <div className="team-box">
+          <img src="https://upload.wikimedia.org/wikipedia/en/7/7a/Manchester_United_FC_crest.svg" alt="Man Utd" />
+          <span>UNITED</span>
+        </div>
+        <div className="match-vs">
+          <div className="vs-line"></div>
+          <span className="vs-text">VS</span>
+          <div className="vs-line"></div>
+        </div>
+        <div className="team-box">
+          <img src={match.vs_badge} alt={match.opponent} />
+          <span>{match.opponent.split(' ')[0].toUpperCase()}</span>
+        </div>
+      </div>
+
+      <div className="match-info-grid">
+        <div className="info-item">
+          <FaCalendarAlt />
+          <span>{match.date}</span>
+        </div>
+        <div className="info-item">
+          <FaClock />
+          <span>{match.time} KO</span>
+        </div>
+        <div className="info-item">
+          <FaMapMarkerAlt />
+          <span>{match.stand}</span>
+        </div>
+        <div className="info-item">
+          <FaTicketAlt />
+          <span>{match.category}</span>
+        </div>
+      </div>
+
+      <div className="match-card-footer">
+        <div className="price-tag">
+          <span className="price-label">Tickets from</span>
+          <span className="price-value">£{match.price}</span>
+        </div>
+        <div className={`status-badge ${match.availability.toLowerCase().replace(' ','-')}`}>
+          {match.availability}
+        </div>
+      </div>
+
+      <div className="match-action">
+        {match.availability === 'Sold Out' ? (
+          <button className="btn-premium btn-sold-out" disabled>
+            <span>SOLD OUT</span>
+          </button>
+        ) : (
+          <button className="btn-premium btn-w-full" onClick={() => onBook(match)}>
+            <span>BOOK NOW</span>
+            <FaArrowRight />
+          </button>
+        )}
+      </div>
+    </motion.div>
+  );
+};
+
+export default Tickets;

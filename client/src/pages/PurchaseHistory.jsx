@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { useCart } from '../context/CartContext';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
-import { FaBoxOpen, FaTicketAlt, FaWalking, FaShoppingBag, FaHistory, FaCheckCircle, FaChevronRight } from 'react-icons/fa';
+import { FaBoxOpen, FaTicketAlt, FaWalking, FaShoppingBag, FaHistory, FaCheckCircle, FaChevronRight, FaRegCalendarAlt, FaCreditCard, FaReceipt, FaTrash } from 'react-icons/fa';
 import axios from 'axios';
 import './PurchaseHistory.css';
 
@@ -13,7 +13,7 @@ const PurchaseHistory = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
     if (user) {
-      axios.get(`/orders/user/${user.id}`)
+      axios.get(`/api/orders/user/${user.id}`)
         .then(res => {
           setOrders(res.data);
           setLoading(false);
@@ -27,6 +27,19 @@ const PurchaseHistory = () => {
     }
   }, [user]);
 
+  const handleDeleteOrder = async (orderId) => {
+    if (!window.confirm('Are you sure you want to delete this order from your history?')) return;
+    
+    try {
+      const host = window.location.hostname;
+      await axios.delete(`http://${host}:5000/api/admin/orders/${orderId}`);
+      setOrders(orders.filter(o => o._id !== orderId));
+    } catch (err) {
+      console.error("Delete failed:", err);
+      alert("Failed to delete order. Please try again.");
+    }
+  };
+
   const getIcon = (type) => {
     switch(type) {
       case 'ticket': return <FaTicketAlt />;
@@ -35,81 +48,149 @@ const PurchaseHistory = () => {
     }
   };
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: { opacity: 1, transition: { staggerChildren: 0.1 } }
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } }
+  };
+
   if (loading) {
-     return <div className="history-page loading">Loading your history...</div>;
+     return (
+       <div className="history-page loading-state">
+         <motion.div 
+           initial={{ opacity: 0 }}
+           animate={{ opacity: 1 }}
+           className="loader-content"
+         >
+           <div className="crest-spinner"></div>
+           <p>Retrieving your legacy...</p>
+         </motion.div>
+       </div>
+     );
   }
 
   return (
     <div className="history-page">
       <div className="page-hero history-hero">
-        <div className="history-hero-overlay"></div>
+        <div className="page-hero-overlay"></div>
         <div className="page-hero-content container">
-          <span className="label-badge"><FaHistory /> Official History</span>
-          <h1>PURCHASE <span>ACTIVITY</span></h1>
-          <p>Secure history of all your match tickets, tours, and club merchandise.</p>
+          <motion.span 
+            className="label"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+          >
+            MEMBER ACTIVITY
+          </motion.span>
+          <motion.h1
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+          >
+            PURCHASE <span>HISTORY</span>
+          </motion.h1>
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+          >
+            Access your tickets, tours, and merchandise orders in one place.
+          </motion.p>
         </div>
       </div>
 
-      <div className="container history-container">
+      <div className="container history-main">
         {!user ? (
-          <div className="login-prompt">
-             <FaBoxOpen className="empty-icon" />
-             <h2>Sign in to view history</h2>
-             <p>Please login to see your official Manchester United purchase activity.</p>
-          </div>
+          <motion.div className="empty-state" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+             <FaHistory className="empty-icon" />
+             <h2>SIGN IN TO VIEW HISTORY</h2>
+             <p>Your official records are secured behind your member login.</p>
+             <button className="btn-premium mt-10" onClick={() => window.location.href = '/login'}>
+               <span>SIGN IN NOW</span>
+             </button>
+          </motion.div>
         ) : orders.length === 0 ? (
-          <div className="empty-history">
+          <motion.div className="empty-state" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
             <FaBoxOpen className="empty-icon" />
-            <h2>No Activity Yet</h2>
-            <p>Your orders will appear here once you complete a checkout.</p>
-          </div>
+            <h2>NO ORDERS YET</h2>
+            <p>You haven't made any purchases yet. Explore the store or tickets to get started.</p>
+            <button className="btn-premium mt-10" onClick={() => window.location.href = '/tickets'}>
+               <span>BOOK TICKETS</span>
+             </button>
+          </motion.div>
         ) : (
-          <div className="orders-grid">
+          <motion.div 
+            className="orders-list"
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+          >
             {orders.map(order => (
-              <div key={order._id} className="order-premium-card animate-fade-in">
-                <div className="order-top">
-                  <div className="order-id-block">
-                    <span className="order-date">{new Date(order.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</span>
-                    <h3 className="order-id">ORD-{order._id.toString().slice(-6).toUpperCase()}</h3>
-                  </div>
-                  <div className="order-status-pill">
-                    <FaCheckCircle /> {order.status}
-                  </div>
-                </div>
-
-                <div className="order-items-list">
-                  {order.items.map((item, idx) => (
-                    <div key={idx} className="order-item-row">
-                      <div className="item-icon-circle">{getIcon(item.type)}</div>
-                      <div className="item-main">
-                        <h4>{item.name}</h4>
-                        <div className="item-meta">
-                           <span className="type-tag">{item.type}</span>
-                           {item.seat && <span>• Seat {item.seat}</span>}
-                           {item.size && <span>• Size {item.size}</span>}
-                        </div>
-                      </div>
-                      <div className="item-price">£{item.price.toFixed(2)}</div>
+              <motion.div key={order._id} className="order-card-premium" variants={itemVariants}>
+                <div className="order-card-header">
+                  <div className="order-meta-top">
+                    <span className="order-tag">ORDER RECEIVED</span>
+                    <div className="order-id-p">
+                      <FaReceipt /> <span>ORD-{order._id.toString().slice(-6).toUpperCase()}</span>
                     </div>
-                  ))}
+                  </div>
+                  <div className="order-status-group">
+                    <span className={`status-dot ${order.status.toLowerCase()}`}></span>
+                    <span className="status-text">{order.status}</span>
+                  </div>
                 </div>
 
-                <div className="order-summary-footer">
-                  <div className="payment-meta">
-                    <span className="pay-method">{order.paymentMethod} Payment</span>
-                    <span className="total-label">Total Amount</span>
-                  </div>
-                  <div className="grand-total">
-                    £{order.totalAmount.toFixed(2)}
+                <div className="order-card-body">
+                  <div className="order-items-scroll">
+                    {order.items.map((item, idx) => (
+                      <div key={idx} className="order-item-p">
+                        <div className="item-visual">
+                          {getIcon(item.type)}
+                        </div>
+                        <div className="item-info-p">
+                          <h4>{item.name}</h4>
+                          <div className="item-specs">
+                            <span>{item.type.toUpperCase()}</span>
+                            {item.seat && <span className="spec-dot">• SEAT {item.seat}</span>}
+                            {item.size && <span className="spec-dot">• SIZE {item.size}</span>}
+                          </div>
+                        </div>
+                        <div className="item-price-p">£{item.price.toFixed(2)}</div>
+                      </div>
+                    ))}
                   </div>
                 </div>
-                
-                <div className="order-card-action">
-                   Manage Order <FaChevronRight />
+
+                <div className="order-card-footer">
+                   <div className="footer-left">
+                      <div className="f-meta-item">
+                        <FaRegCalendarAlt />
+                        <span>{new Date(order.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+                      </div>
+                      <div className="f-meta-item">
+                        <FaCreditCard />
+                        <span>{order.paymentMethod}</span>
+                      </div>
+                   </div>
+                   <div className="footer-right">
+                       <div className="total-block">
+                         <span className="total-label">TOTAL PAID</span>
+                         <h3 className="total-value">£{order.totalAmount.toFixed(2)}</h3>
+                       </div>
+                       <button 
+                         className="remove-order-action" 
+                         onClick={() => handleDeleteOrder(order._id)}
+                       >
+                         <FaTrash /> <span>REMOVE RECORD</span>
+                       </button>
+                    </div>
                 </div>
-              </div>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         )}
       </div>
     </div>

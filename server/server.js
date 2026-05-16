@@ -21,6 +21,12 @@ connectDB();
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
 
+// Log all API requests
+app.use('/api', (req, res, next) => {
+    console.log(`🌐 [API_ROUTE] ${req.method} ${req.url}`);
+    next();
+});
+
 // ─── TICKETS DATA ───────────────────────────────────────────────────────────
 const tickets = [
   { id: 1, opponent: 'Arsenal FC', date: '2025-04-06', time: '16:30', competition: 'Premier League', stand: 'Sir Alex Ferguson Stand', category: 'Premium', price: 85, availability: 'Available', badge: '🔴' },
@@ -117,12 +123,112 @@ app.post('/api/checkout/secure', async (req, res) => {
     });
 
     try {
+      const orderDate = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+      const orderTime = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      const orderIdShort = order._id.toString().slice(-8).toUpperCase();
+
       await sendEmail({
         email: email || 'guest@mufc.com',
-        subject: `ORDER CONFIRMED #${order._id.toString().slice(-6).toUpperCase()}`,
-        html: `<div style="background:#000;color:#fff;padding:20px;"><h1>SUCCESS</h1><p>Order ID: ${order._id}</p></div>`
+        subject: `OFFICIAL ORDER CONFIRMATION - #${orderIdShort}`,
+        html: `
+          <div style="background-color: #000; margin: 0; padding: 0; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #ffffff;">
+            <table width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #000; max-width: 650px; margin: auto; border: 1px solid #1a1a1a; border-radius: 24px; overflow: hidden;">
+              <!-- HEADER -->
+              <tr>
+                <td style="padding: 40px; text-align: center; background: linear-gradient(180deg, #111 0%, #000 100%);">
+                  <img src="https://upload.wikimedia.org/wikipedia/en/7/7a/Manchester_United_FC_crest.svg" width="90" alt="MUFC" style="margin-bottom: 20px;">
+                  <h1 style="color: #DA291C; font-size: 28px; margin: 0; letter-spacing: 2px; font-weight: 900; text-transform: uppercase;">Order Confirmed</h1>
+                  <p style="color: #666; font-size: 14px; margin-top: 10px; text-transform: uppercase; letter-spacing: 1px;">Manchester United Official Megastore</p>
+                </td>
+              </tr>
+
+              <!-- HERO IMAGE -->
+              <tr>
+                <td style="padding: 0;">
+                  <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&q=80&w=650" width="650" alt="Old Trafford" style="display: block; width: 100%; height: auto; opacity: 0.8;">
+                </td>
+              </tr>
+
+              <!-- BODY -->
+              <tr>
+                <td style="padding: 40px;">
+                  <p style="font-size: 18px; margin: 0 0 20px;">Hello ${customerName || 'Fan'},</p>
+                  <p style="color: #aaa; line-height: 1.6; font-size: 15px; margin: 0 0 30px;">
+                    Your booking at the Theatre of Dreams is officially confirmed. We have received your order and our staff is currently preparing it for processing.
+                  </p>
+
+                  <!-- ORDER INFO BOX -->
+                  <table width="100%" border="0" cellspacing="0" cellpadding="20" style="background-color: #0d0d0d; border: 1px solid #222; border-radius: 16px; margin-bottom: 30px;">
+                    <tr>
+                      <td>
+                        <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                          <tr>
+                            <td style="color: #DA291C; font-size: 12px; font-weight: 900; text-transform: uppercase; padding-bottom: 8px;">Order Reference</td>
+                            <td style="color: #DA291C; font-size: 12px; font-weight: 900; text-transform: uppercase; padding-bottom: 8px; text-align: right;">Date & Time</td>
+                          </tr>
+                          <tr>
+                            <td style="font-size: 18px; font-weight: bold; letter-spacing: 1px;">#${orderIdShort}</td>
+                            <td style="font-size: 15px; text-align: right; color: #ddd;">${orderDate} | ${orderTime}</td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+
+                  <!-- ITEM LIST -->
+                  <h3 style="color: #DA291C; font-size: 14px; text-transform: uppercase; margin: 0 0 15px; letter-spacing: 1px;">Purchase Details</h3>
+                  ${items.map(item => `
+                    <div style="background: #111; padding: 20px; border-radius: 12px; border: 1px solid #1a1a1a; margin-bottom: 10px;">
+                      <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                        <tr>
+                          <td style="font-size: 16px; font-weight: bold;">${item.name}</td>
+                          <td style="text-align: right; font-weight: bold; color: #DA291C;">£${(parseFloat(item.price) || 0).toFixed(2)}</td>
+                        </tr>
+                        <tr>
+                          <td style="font-size: 13px; color: #666; padding-top: 5px;">${item.category || 'Product'} | Official Merchandise</td>
+                          <td style="text-align: right; font-size: 13px; color: #666; padding-top: 5px;">Status: Validated</td>
+                        </tr>
+                      </table>
+                    </div>
+                  `).join('')}
+
+                  <!-- TOTAL SECTION -->
+                  <table width="100%" border="0" cellspacing="0" cellpadding="20" style="border-top: 2px solid #DA291C; margin-top: 20px;">
+                    <tr>
+                      <td style="font-size: 18px; font-weight: 900; text-transform: uppercase;">Total Amount Paid</td>
+                      <td style="font-size: 24px; font-weight: 900; color: #DA291C; text-align: right;">£${total.toFixed(2)}</td>
+                    </tr>
+                  </table>
+
+                  <!-- QR CODE PLACEHOLDER -->
+                  <div style="text-align: center; padding: 40px 0 20px;">
+                    <div style="display: inline-block; padding: 20px; background: #fff; border-radius: 12px; margin-bottom: 15px;">
+                      <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${order._id}" width="120" alt="QR Code">
+                    </div>
+                    <p style="font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: 1px;">Show this QR for digital entry or collection</p>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- FOOTER -->
+              <tr>
+                <td style="padding: 40px; background-color: #0d0d0d; text-align: center; border-top: 1px solid #222;">
+                  <p style="font-size: 12px; color: #444; text-transform: uppercase; letter-spacing: 3px; margin-bottom: 20px;">Glory Glory Manchester United</p>
+                  <p style="font-size: 11px; color: #666; line-height: 1.5;">
+                    Old Trafford, Sir Matt Busby Way, Manchester M16 0RA<br>
+                    © 2025 Manchester United Ltd. All Rights Reserved.
+                  </p>
+                  <div style="margin-top: 20px;">
+                    <a href="#" style="color: #DA291C; text-decoration: none; font-size: 12px; font-weight: bold; margin: 0 10px;">Privacy Policy</a>
+                    <a href="#" style="color: #DA291C; text-decoration: none; font-size: 12px; font-weight: bold; margin: 0 10px;">Terms of Sale</a>
+                  </div>
+                </td>
+              </tr>
+            </table>
+          </div>
+        `
       });
-    } catch (e) { console.error("Receipt email failed but order saved") }
+    } catch (e) { console.error("Receipt email failed:", e.message) }
 
     res.json({ success: true, message: 'SUCCESS!', orderId: order._id });
   } catch (error) {

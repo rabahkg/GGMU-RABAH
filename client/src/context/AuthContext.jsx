@@ -11,9 +11,9 @@ export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Use a stable axios instance for better control
+  // Use a robust baseURL with fallback
   const api = axios.create({
-    baseURL: `http://${window.location.hostname}:5000/api`
+    baseURL: '/api'
   });
 
   useEffect(() => {
@@ -33,7 +33,7 @@ export const AuthProvider = ({ children }) => {
       return res.data;
     } catch (err) {
       console.error('Registration error:', err.response || err);
-      const msg = err.response?.data?.message || 'Check database connection on port 5000';
+      const msg = err.response?.data?.message || err.message || 'Registration failed';
       toast.error(msg);
       throw msg;
     }
@@ -57,8 +57,8 @@ export const AuthProvider = ({ children }) => {
       toast.success(`Welcome back, ${userData.name}!`);
       return true;
     } catch (err) {
-      console.error('Login error:', err.response || err);
-      const msg = err.response?.data?.message || 'User Access Error: Check Server';
+      console.error('Login error detail:', err);
+      const msg = err.response?.data?.message || err.message || 'User Access Error: Check Server';
       toast.error(msg);
       throw msg;
     }
@@ -81,6 +81,18 @@ export const AuthProvider = ({ children }) => {
       return false;
     } catch (err) {
       const msg = err.response?.data?.message || 'Invalid OTP Code';
+      toast.error(msg);
+      throw msg;
+    }
+  };
+
+  const resendOTP = async (userId) => {
+    try {
+      const res = await api.post('/auth/resend-otp', { userId });
+      toast.success(res.data.message);
+      return true;
+    } catch (err) {
+      const msg = err.response?.data?.message || 'Failed to resend OTP';
       toast.error(msg);
       throw msg;
     }
@@ -116,7 +128,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, register, login, verifyLoginOTP, adminLogin, logout, loading }}>
+    <AuthContext.Provider value={{ user, token, register, login, verifyLoginOTP, resendOTP, adminLogin, logout, loading }}>
       {!loading && children}
     </AuthContext.Provider>
   );

@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
-import { FaShoppingCart, FaCoffee, FaGift, FaWineBottle, FaTshirt, FaSearch, FaFilter, FaSortAmountDown } from 'react-icons/fa';
+import { FaShoppingCart, FaCoffee, FaGift, FaWineBottle, FaTshirt, FaSearch, FaFilter, FaSortAmountDown, FaArrowRight, FaChevronRight } from 'react-icons/fa';
 import './Store.css';
 
 const Store = () => {
@@ -10,6 +11,7 @@ const Store = () => {
   const [category, setCategory] = useState('All');
   const [searchTerm, setSearchTerm] = useState('');
   const [sortOrder, setSortOrder] = useState('Newest');
+  const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState(null);
   const navigate = useNavigate();
   const location = useLocation();
@@ -17,9 +19,15 @@ const Store = () => {
   const { user } = useAuth();
 
   useEffect(() => {
-    const url = category === 'All' ? '/api/store/products' : `/api/store/products?category=${category}`;
+    const url = category === 'All' 
+      ? `/api/store/products` 
+      : `/api/store/products?category=${category}`;
+    
     fetch(url)
-      .then(res => res.json())
+      .then(res => {
+        if (!res.ok) throw new Error('Store fetch failed');
+        return res.json();
+      })
       .then(data => {
         let filtered = data;
         if (searchTerm) {
@@ -33,8 +41,13 @@ const Store = () => {
         }
         
         setProducts(filtered);
+        setLoading(false);
       })
-      .catch(err => console.error('Error fetching products:', err));
+      .catch(err => {
+        console.error('Error fetching products:', err);
+        setProducts([]);
+        setLoading(false);
+      });
   }, [category, searchTerm, sortOrder]);
 
   const handleAddToCart = (product, selectedSize) => {
@@ -49,8 +62,13 @@ const Store = () => {
       return;
     }
     addToCart({ ...product, type: 'product', size: selectedSize });
-    setToast(<><FaShoppingCart /> {product.name} {selectedSize ? `(${selectedSize})` : ''} added to your global cart!</>);
-    setTimeout(() => setToast(null), 3000);
+    setToast(
+      <div className="toast-with-action">
+        <span><FaShoppingCart /> {product.name} {selectedSize ? `(${selectedSize})` : ''} added!</span>
+        <button className="toast-action-btn" onClick={() => navigate('/checkout')}>GO TO BAG</button>
+      </div>
+    );
+    setTimeout(() => setToast(null), 5000);
   }
 
   const handleBuyNow = (product, selectedSize) => {
@@ -74,85 +92,145 @@ const Store = () => {
 
   const categories = ['All', 'Jersey', 'Mug', 'Waterbottle', 'Accessories', 'Clothing', 'Training'];
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: { opacity: 1, transition: { staggerChildren: 0.1 } }
+  };
+
+  if (loading) return (
+    <div className="store-loading-screen">
+      <div className="crest-spinner"></div>
+      <p>FETCHING OFFICIAL MERCHANDISE...</p>
+    </div>
+  );
+
   return (
     <div className="store-page">
-      {toast && <div className="global-toast">{toast}</div>}
+      <AnimatePresence>
+        {toast && (
+          <motion.div 
+            className="global-toast"
+            initial={{ y: 50, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 50, opacity: 0 }}
+          >
+            {toast}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <div className="page-hero store-hero">
+        <div className="page-hero-overlay"></div>
         <div className="page-hero-content container">
-          <span className="label">Official Merchandise</span>
-          <h1>THE <span>MEGASTORE</span></h1>
-          <p>Get the latest kits, collectibles, and fan gear. Wear the badge with pride.</p>
+          <motion.span 
+            className="label"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+          >
+            OFFICIAL MERCHANDISE
+          </motion.span>
+          <motion.h1
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+          >
+            THE <span>MEGASTORE</span>
+          </motion.h1>
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 }}
+          >
+            Experience the prestige. Wear the legacy of the Red Devils.
+          </motion.p>
         </div>
-        <div className="page-hero-decor">STORE</div>
       </div>
 
-      <section className="section-sm store-filters-section">
+      <section className="store-controls-section">
         <div className="container">
-          <div className="store-controls">
-            <div className="search-box">
+          {cartItems.length > 0 && (
+            <motion.div 
+              className="store-cart-alert"
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+            >
+              <p>You have {cartItems.length} item(s) in your bag.</p>
+              <button className="btn-premium btn-sm" onClick={() => navigate('/checkout')}>GO TO CHECKOUT</button>
+            </motion.div>
+          )}
+          <div className="store-controls-grid">
+            <div className="search-wrapper">
               <FaSearch />
               <input 
                 type="text" 
-                placeholder="Search products..." 
+                placeholder="Find your favorite gear..." 
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
             
-            <div className="sort-box">
-              <FaSortAmountDown />
+            <div className="filter-wrapper">
+              <div className="category-list">
+                {categories.map(cat => (
+                  <button 
+                    key={cat} 
+                    className={`cat-btn ${category === cat ? 'active' : ''}`}
+                    onClick={() => setCategory(cat)}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="sort-wrapper">
               <select value={sortOrder} onChange={(e) => setSortOrder(e.target.value)}>
-                <option>Newest</option>
+                <option>Newest Arrivals</option>
                 <option>Price: Low to High</option>
                 <option>Price: High to Low</option>
               </select>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div className="filters-bar">
-            <span className="filter-label"><FaFilter /> Categories:</span>
-            <div className="category-scroll">
-              {categories.map(cat => (
-                <button 
-                  key={cat} 
-                  className={`filter-btn ${category === cat ? 'active' : ''}`}
-                  onClick={() => setCategory(cat)}
-                >
-                  {cat}
-                </button>
+      <section className="section products-section">
+        <div className="container">
+          <motion.div 
+            className="products-grid"
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+          >
+            <AnimatePresence mode='popLayout'>
+              {products.map(product => (
+                <ProductItem 
+                  key={product.id} 
+                  product={product} 
+                  onAddToCart={handleAddToCart} 
+                  onBuyNow={handleBuyNow} 
+                  onClick={() => navigate(`/product/${product.id}`)} 
+                />
               ))}
-            </div>
-          </div>
+            </AnimatePresence>
+          </motion.div>
         </div>
       </section>
 
-      <section className="section store-grid-section">
+      <section className="section-sm store-newsletter">
         <div className="container">
-          <div className="products-grid">
-            {products.map(product => (
-              <ProductItem 
-                key={product.id} 
-                product={product} 
-                onAddToCart={handleAddToCart} 
-                onBuyNow={handleBuyNow} 
-                onClick={() => navigate(`/product/${product.id}`)} 
-              />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section-sm store-banner">
-        <div className="container">
-          <div className="banner-card">
-            <div className="banner-text">
+          <div className="newsletter-card">
+            <div className="nl-content">
               <h3>JOIN UNITED DIRECT</h3>
               <p>Sign up now for 10% off your first order plus exclusive member-only product drops.</p>
-            </div>
-            <div className="banner-form">
-              <input type="email" placeholder="Your email address" />
-              <button className="btn btn-classic-modern btn-gold">Join Now</button>
+              <div className="nl-form">
+                <input type="email" placeholder="Email address" />
+                <button className="btn-premium">
+                  <span>JOIN NOW</span>
+                  <FaChevronRight />
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -164,32 +242,49 @@ const Store = () => {
 const ProductItem = ({ product, onAddToCart, onBuyNow, onClick }) => {
   const [selectedSize, setSelectedSize] = useState('');
 
+  const itemVariants = {
+    hidden: { opacity: 0, scale: 0.9, y: 20 },
+    visible: { opacity: 1, scale: 1, y: 0, transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } }
+  };
+
   return (
-    <div className="product-card">
-      <div className="product-img-wrapper" style={{ '--accent': product.color }} onClick={onClick}>
-        <div className="product-badge">{product.badge}</div>
-        <div className="product-placeholder-img">
-          <span className="product-icon">
+    <motion.div 
+      className="product-card"
+      variants={itemVariants}
+      layout
+    >
+      <div className="product-img-box" onClick={onClick}>
+        {product.badge && <div className="product-badge">{product.badge}</div>}
+        <div className="product-visual">
+          <span className="p-icon">
             {product.category === 'Jersey' ? <FaTshirt /> : 
              product.category === 'Mug' ? <FaCoffee /> : 
              product.category === 'Waterbottle' ? <FaWineBottle /> : <FaGift />}
           </span>
         </div>
+        <div className="product-overlay-actions">
+           <button 
+            className="action-btn"
+            onClick={(e) => { e.stopPropagation(); onAddToCart(product, selectedSize); }}
+          >
+            <FaShoppingCart />
+          </button>
+        </div>
       </div>
-      <div className="product-info">
-        <div className="product-meta">
-          <span className="p-cat">{product.category}</span>
+
+      <div className="product-details">
+        <div className="p-meta">
+          <span className="p-category">{product.category}</span>
           <span className="p-price">£{product.price}</span>
         </div>
-        <h3 onClick={onClick} style={{cursor: 'pointer'}}>{product.name}</h3>
-        <p className="p-desc">{product.description}</p>
+        <h3 onClick={onClick}>{product.name}</h3>
         
         {product.sizes && product.sizes.length > 0 && product.sizes[0] !== 'One Size' && (
-          <div className="p-sizes">
+          <div className="p-sizes-box">
             {product.sizes.map(size => (
               <button 
                 key={size} 
-                className={`size-chip-btn ${selectedSize === size ? 'selected' : ''}`}
+                className={`size-btn ${selectedSize === size ? 'active' : ''}`}
                 onClick={(e) => {
                   e.stopPropagation();
                   setSelectedSize(size);
@@ -201,23 +296,15 @@ const ProductItem = ({ product, onAddToCart, onBuyNow, onClick }) => {
           </div>
         )}
 
-        <div className="product-card-actions">
-          <button 
-            className="btn btn-outline product-btn-icon"
-            onClick={(e) => { e.stopPropagation(); onAddToCart(product, selectedSize); }}
-            title="Add to Cart"
-          >
-            <FaShoppingCart />
-          </button>
-          <button 
-            className="btn btn-classic-modern btn-red product-btn-main"
-            onClick={(e) => { e.stopPropagation(); onBuyNow(product, selectedSize); }}
-          >
-            Buy Now
-          </button>
-        </div>
+        <button 
+          className="btn-premium btn-w-full"
+          onClick={(e) => { e.stopPropagation(); onBuyNow(product, selectedSize); }}
+        >
+          <span>BUY NOW</span>
+          <FaArrowRight />
+        </button>
       </div>
-    </div>
+    </motion.div>
   );
 };
 

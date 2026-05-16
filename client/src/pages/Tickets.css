@@ -1,218 +1,331 @@
-.tickets-page { background: var(--black); }
-
-/* Filters */
-.filter-section {
-  background: var(--dark-2);
-  border-bottom: 1px solid var(--white-10);
-  padding: 20px 0;
-}
-.filters {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  flex-wrap: wrap;
-}
-.filter-label {
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: var(--gray);
-  letter-spacing: 0.1em;
-}
-.filter-btn {
-  padding: 8px 20px;
-  border-radius: 30px;
-  background: var(--dark-3);
-  color: var(--white-60);
-  font-size: 0.85rem;
-  font-weight: 600;
-  transition: all 0.3s;
-  border: 1px solid var(--white-10);
-}
-.filter-btn:hover { border-color: var(--white-20); color: var(--white); }
-.filter-btn.active {
-  background: var(--red);
-  color: white;
-  border-color: var(--red);
-  box-shadow: var(--shadow-red);
+:root {
+  --mufc-red: #DA291C;
+  --mufc-red-dark: #A50000;
+  --bg-black: #050505;
+  --surface-black: #0D0D0D;
+  --border-color: #1A1A1A;
+  --text-muted: #888;
+  --transition-expert: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Tickets Grid */
-.tickets-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-  gap: 24px;
-  padding: 40px 0;
+.tickets-page {
+  background: var(--bg-black);
+  color: #fff;
+  min-height: 100vh;
 }
 
-/* Ticket Card - "Little Smaller" */
-.ticket-card {
-  background: var(--dark-2);
-  border: 1px solid var(--white-10);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  transition: var(--transition);
-  display: flex;
-  flex-direction: column;
-}
-.ticket-card:hover {
-  transform: translateY(-5px);
-  border-color: rgba(220,38,38,0.4);
-  box-shadow: 0 10px 40px rgba(0,0,0,0.5);
-}
-
-.ticket-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px 20px;
-  background: var(--dark-3);
-  border-bottom: 1px solid var(--white-10);
-}
-.competition-badge {
-  font-size: 0.65rem;
-  font-weight: 800;
-  padding: 3px 10px;
-  border-radius: 4px;
-}
-.competition-badge.pl { background: #9333ea; color: white; }
-.competition-badge.ucl { background: var(--gold); color: var(--black); }
-.match-competition {
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: var(--white-60);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.match-teams {
-  padding: 24px 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.team {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
-.team img {
-  width: 48px;
-  height: 48px;
-  object-fit: contain;
-  filter: drop-shadow(0 4px 10px rgba(0,0,0,0.3));
-}
-.team span {
-  font-family: var(--font-heading);
-  font-size: 0.85rem;
-  letter-spacing: 0.05em;
-  color: var(--white-90);
-}
-
-.vs-circle {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--dark-3);
-  border: 1px solid var(--white-10);
+/* ── HERO ── */
+.tickets-hero {
+  position: relative;
+  height: 50vh;
+  min-height: 400px;
+  background: url('https://images.unsplash.com/photo-1522770179533-24471fcdba45?q=80&w=2000') center/cover;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-display);
-  font-size: 0.9rem;
-  color: var(--gray-light);
-  flex-shrink: 0;
+  text-align: center;
 }
 
-.ticket-details {
-  padding: 16px 20px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  background: rgba(255,255,255,0.02);
-  border-top: 1px solid var(--white-10);
+.page-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, var(--bg-black), rgba(0,0,0,0.5));
 }
-.ticket-detail {
+
+.page-hero-content {
+  position: relative;
+  z-index: 10;
+}
+
+.page-hero-content .label {
   font-size: 0.75rem;
-  color: var(--gray-light);
+  font-weight: 800;
+  color: var(--mufc-red);
+  letter-spacing: 3px;
+  display: block;
+  margin-bottom: 10px;
+}
+
+.page-hero-content h1 {
+  font-family: 'Oswald', sans-serif;
+  font-size: clamp(3rem, 8vw, 6rem);
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.page-hero-content h1 span {
+  color: var(--mufc-red);
+}
+
+.page-hero-content p {
+  font-size: 1.2rem;
+  color: var(--text-muted);
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* ── CONTROLS ── */
+.tickets-controls-section {
+  background: var(--surface-black);
+  padding: 40px 0;
+  border-bottom: 1px solid var(--border-color);
+  position: sticky;
+  top: 75px;
+  z-index: 100;
+}
+
+.tickets-controls-grid {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  gap: 40px;
+  align-items: center;
+}
+
+.search-wrapper {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 6px;
 }
-.ticket-detail svg { color: var(--red); font-size: 0.85rem; }
 
-.ticket-footer {
-  padding: 16px 20px;
+.search-wrapper svg {
+  position: absolute;
+  left: 20px;
+  color: var(--text-muted);
+}
+
+.search-wrapper input {
+  width: 100%;
+  background: #000;
+  border: 1px solid var(--border-color);
+  padding: 15px 20px 15px 50px;
+  border-radius: 12px;
+  color: #fff;
+  font-family: inherit;
+}
+
+.filter-wrapper .category-list {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.cat-btn {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  padding: 10px 20px;
+  border-radius: 100px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: var(--transition-expert);
+}
+
+.cat-btn.active {
+  background: var(--mufc-red);
+  color: #fff;
+  border-color: var(--mufc-red);
+}
+
+.sort-wrapper select {
+  width: 100%;
+  background: #000;
+  border: 1px solid var(--border-color);
+  padding: 15px 20px;
+  border-radius: 12px;
+  color: #fff;
+}
+
+/* ── GRID ── */
+.matches-section { padding: 80px 0; }
+
+.tickets-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: 30px;
+}
+
+.match-card {
+  background: var(--surface-black);
+  border: 1px solid var(--border-color);
+  border-radius: 24px;
+  padding: 30px;
+  transition: var(--transition-expert);
+}
+
+.match-card:hover {
+  transform: translateY(-10px);
+  border-color: #333;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+}
+
+.match-card-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-top: 1px solid var(--white-10);
-  margin-top: auto;
-}
-.ticket-price {
-  font-size: 0.7rem;
-  color: var(--gray);
-  text-transform: uppercase;
-}
-.ticket-price span {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 1.8rem;
-  color: var(--white);
-  line-height: 1;
-  margin-top: 2px;
+  margin-bottom: 30px;
 }
 
-.ticket-status {
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
+.comp-badge {
   padding: 4px 10px;
   border-radius: 4px;
+  font-size: 0.65rem;
+  font-weight: 900;
 }
-.ticket-status.available { color: #10b981; background: rgba(16,185,129,0.1); }
-.ticket-status.limited { color: var(--gold); background: rgba(251,191,36,0.1); }
-.ticket-status.sold-out { color: var(--red); background: rgba(220,38,38,0.1); }
 
-.ticket-action {
-  padding: 0 20px 20px;
+.comp-badge.pl { background: #3d195b; color: #fff; }
+.comp-badge.ucl { background: #003399; color: #fff; }
+
+.comp-name {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
 }
-.ticket-action button { width: 100%; border-radius: var(--radius-sm); }
 
-/* Info Grid */
-.info-grid {
+.match-teams-display {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 40px;
+}
+
+.team-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  flex: 1;
+}
+
+.team-box img {
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+}
+
+.team-box span {
+  font-family: 'Oswald', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.match-vs {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.vs-line {
+  width: 20px;
+  height: 1px;
+  background: var(--border-color);
+}
+
+.vs-text {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 900;
+  color: var(--mufc-red);
+  font-size: 1rem;
+}
+
+.match-info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-bottom: 40px;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.info-item svg { color: var(--mufc-red); }
+
+.match-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 30px;
+  border-top: 1px solid var(--border-color);
+  padding-top: 20px;
+}
+
+.price-label {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+
+.price-value {
+  font-size: 1.8rem;
+  font-weight: 900;
+  font-family: 'Oswald', sans-serif;
+}
+
+.status-badge {
+  font-size: 0.7rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 100px;
+}
+
+.status-badge.available { background: rgba(34, 197, 94, 0.1); color: #22c55e; }
+.status-badge.limited { background: rgba(234, 179, 8, 0.1); color: #eab308; }
+.status-badge.sold-out { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+
+.btn-sold-out {
+  background: var(--border-color);
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* ── INFO CARDS ── */
+.stadium-info-row { padding: 80px 0; background: var(--surface-black); }
+
+.info-cards-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-  padding: 60px 0;
-  border-top: 1px solid var(--white-10);
+  gap: 40px;
 }
-.info-card {
+
+.info-card-minimal {
   text-align: center;
 }
-.info-icon {
-  font-size: 2rem;
-  color: var(--red);
-  margin-bottom: 16px;
+
+.info-icon-m {
+  font-size: 2.5rem;
+  color: var(--mufc-red);
+  margin-bottom: 20px;
   display: block;
 }
-.info-card h3 {
-  font-family: var(--font-heading);
-  font-size: 1rem;
-  margin-bottom: 8px;
-  text-transform: uppercase;
+
+.info-card-minimal h3 {
+  font-family: 'Oswald', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 900;
+  margin-bottom: 10px;
 }
-.info-card p {
-  font-size: 0.85rem;
-  color: var(--gray-light);
+
+.info-card-minimal p {
+  font-size: 0.9rem;
+  color: var(--text-muted);
   line-height: 1.6;
 }
 
-@media (max-width: 768px) {
+/* RESPONSIVE */
+@media (max-width: 1200px) {
+  .tickets-controls-grid { grid-template-columns: 1fr; gap: 20px; }
   .tickets-grid { grid-template-columns: 1fr; }
-  .info-grid { grid-template-columns: 1fr; gap: 40px; }
-  .ticket-details { grid-template-columns: 1fr; }
+  .info-cards-grid { grid-template-columns: 1fr; }
 }

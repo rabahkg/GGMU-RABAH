@@ -9,7 +9,7 @@ import {
 import axios from 'axios';
 import './AdminDashboard.css';
 
-const API_URL = `http://${window.location.hostname}:5000/api`;
+const API_URL = '/api';
 
 const AdminDashboard = () => {
     const { user } = useAuth();

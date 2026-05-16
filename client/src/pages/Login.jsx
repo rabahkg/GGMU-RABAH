@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
-import { FaLock, FaEnvelope, FaArrowRight, FaHome, FaShieldAlt } from 'react-icons/fa';
+import { FaLock, FaEnvelope, FaArrowRight, FaHome, FaShieldAlt, FaChevronLeft } from 'react-icons/fa';
 import './Login.css';
 
 const Login = () => {
@@ -11,9 +12,21 @@ const Login = () => {
   const [userId, setUserId] = useState(null);
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
-  const { login, verifyLoginOTP } = useAuth();
+  const [showPassword, setShowPassword] = useState(false);
+  const [resendTimer, setResendTimer] = useState(0);
+  const { login, verifyLoginOTP, resendOTP } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+
+  useEffect(() => {
+    let interval;
+    if (resendTimer > 0) {
+      interval = setInterval(() => {
+        setResendTimer((prev) => prev - 1);
+      }, 1000);
+    }
+    return () => clearInterval(interval);
+  }, [resendTimer]);
 
   const validateForm = () => {
     let newErrors = {};
@@ -69,79 +82,140 @@ const Login = () => {
     }
   };
 
+  const handleResend = async () => {
+    if (resendTimer > 0) return;
+    try {
+      await resendOTP(userId);
+      setResendTimer(30);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
     if (errors[e.target.name]) setErrors({ ...errors, [e.target.name]: '' });
   };
 
   return (
-    <div className="login-page clean-login">
-      <div className="container-narrow">
-        <div className="login-card animate-fade-in">
-          {location.state?.message && <div className="alert success-alert">{location.state.message}</div>}
-          
-          <div className="login-header">
-             <div className="login-logo clickable" onClick={() => navigate('/')}>
+    <div className="login-page-premium">
+      <div className="login-bg-overlay"></div>
+      
+      <motion.div 
+        className="login-container-p"
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+      >
+        <div className="login-card-p">
+          <div className="login-sidebar">
+             <div className="sidebar-logo">
                 <img src="https://upload.wikimedia.org/wikipedia/en/7/7a/Manchester_United_FC_crest.svg" alt="MUFC" />
              </div>
-             <h2>WELCOME BACK</h2>
-             <p>Sign in to access your fan dashboard</p>
+             <div className="sidebar-content">
+                <h2>THE REDS</h2>
+                <p>One love. One club. One community. Join the official Manchester United experience.</p>
+             </div>
+             <div className="sidebar-footer">
+                <span>UNITED.OFFICIAL</span>
+             </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="login-form">
-            {errors.server && <div className="alert error-alert">{errors.server}</div>}
-            
-            {!showOTP ? (
-              <>
-                <div className={`form-field ${errors.email ? 'error' : ''}`}>
-                  <label><FaEnvelope /> Email Address</label>
-                  <div className="input-wrapper">
-                    <input type="email" name="email" placeholder="fan@mufc.com" value={formData.email} onChange={handleChange} autoComplete="email" />
-                  </div>
-                  {errors.email && <span className="error-text">{errors.email}</span>}
-                </div>
+          <div className="login-main">
+            <div className="login-header-p">
+               <span className="p-label">AUTHENTICATION</span>
+               <h1>{showOTP ? 'VERIFY ACCESS' : 'WELCOME BACK'}</h1>
+               <p>{showOTP ? 'Security is our priority.' : 'Sign in to your official account.'}</p>
+            </div>
 
-                <div className={`form-field ${errors.password ? 'error' : ''}`}>
-                  <label><FaLock /> Password</label>
-                  <div className="input-wrapper">
-                    <input type="password" name="password" placeholder="••••••••" value={formData.password} onChange={handleChange} autoComplete="current-password" />
-                  </div>
-                  {errors.password && <span className="error-text">{errors.password}</span>}
-                </div>
-              </>
-            ) : (
-                <div className={`form-field ${errors.otp ? 'error' : ''}`}>
-                  <label><FaShieldAlt /> Enter 6-Digit Verification Code</label>
-                  <div className="input-wrapper">
-                    <input 
-                      type="text" 
-                      name="otp" 
-                      placeholder="000000" 
-                      value={otp} 
-                      onChange={(e) => setOtp(e.target.value.replace(/\D/g,''))} 
-                      maxLength="6"
-                      style={{ fontSize: '2rem', textAlign: 'center', letterSpacing: '8px' }}
-                    />
-                  </div>
-                  {errors.otp && <span className="error-text">{errors.otp}</span>}
-                  <p className="resend-text">Code sent to <strong>{formData.email}</strong></p>
-                </div>
-            )}
+            <form onSubmit={handleSubmit} className="p-form" autoComplete="off">
+              {errors.server && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-alert error">{errors.server}</motion.div>}
+              
+              <AnimatePresence mode='wait'>
+                {!showOTP ? (
+                  <motion.div 
+                    key="login-fields"
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                  >
+                    <div className={`p-field ${errors.email ? 'error' : ''}`}>
+                      <label><FaEnvelope /> EMAIL ADDRESS</label>
+                      <input type="email" name="email" placeholder="Email Address" value={formData.email} onChange={handleChange} autoComplete="off" />
+                      {errors.email && <span className="p-error-hint">{errors.email}</span>}
+                    </div>
 
-            <button type="submit" className="submit-btn" disabled={loading}>
-              {loading ? 'Processing...' : showOTP ? 'Verify OTP' : <>Sign In <FaArrowRight /></>}
-            </button>
-          </form>
+                    <div className={`p-field ${errors.password ? 'error' : ''}`}>
+                      <label><FaLock /> PASSWORD</label>
+                      <div className="input-with-icon-right">
+                        <input type={showPassword ? "text" : "password"} name="password" placeholder="Password" value={formData.password} onChange={handleChange} autoComplete="new-password" />
+                        <button type="button" className="p-toggle-pwd" onClick={() => setShowPassword(!showPassword)}>
+                          {showPassword ? 'HIDE' : 'SHOW'}
+                        </button>
+                      </div>
+                      {errors.password && <span className="p-error-hint">{errors.password}</span>}
+                    </div>
+                  </motion.div>
+                ) : (
+                  <motion.div 
+                    key="otp-fields"
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                  >
+                    <div className={`p-field ${errors.otp ? 'error' : ''}`}>
+                      <label><FaShieldAlt /> VERIFICATION CODE</label>
+                      <input 
+                        type="text" 
+                        name="otp" 
+                        autoComplete="one-time-code"
+                        value={otp} 
+                        onChange={(e) => setOtp(e.target.value.replace(/\D/g,''))} 
+                        maxLength="6"
+                        className="otp-input-p"
+                      />
+                      {errors.otp && <span className="p-error-hint">{errors.otp}</span>}
+                      <p className="p-hint">Code sent to <strong>{formData.email}</strong></p>
+                      <button 
+                        type="button" 
+                        className={`p-resend-link ${resendTimer > 0 ? 'disabled' : ''}`} 
+                        onClick={handleResend}
+                        disabled={resendTimer > 0}
+                        style={{ 
+                            background: 'none', 
+                            border: 'none', 
+                            color: resendTimer > 0 ? '#666' : '#DA291C', 
+                            cursor: resendTimer > 0 ? 'not-allowed' : 'pointer', 
+                            fontSize: '0.8rem', 
+                            marginTop: '10px', 
+                            textDecoration: 'underline' 
+                        }}
+                      >
+                        {resendTimer > 0 ? `RESEND CODE IN ${resendTimer}s` : "DIDN'T RECEIVE CODE? RESEND"}
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
-          <div className="login-footer">
-            <p>Don't have an account? <Link to="/signup">Register here</Link></p>
-            <div className="footer-links-row">
-              <Link to="/admin/login" className="admin-link-small"><FaShieldAlt /> Staff Portal</Link>
-              <Link to="/" className="back-home-link"><FaHome /> Home</Link>
+              <div className="p-form-actions">
+                <button type="submit" className="btn-premium btn-w-full" disabled={loading}>
+                  <span>{loading ? 'PROCESSING...' : showOTP ? 'VERIFY CODE' : 'SIGN IN'}</span>
+                  {!loading && <FaArrowRight />}
+                </button>
+              </div>
+            </form>
+
+            <div className="p-login-footer">
+              <p>Don't have an account? <Link to="/signup">CREATE ACCOUNT</Link></p>
+              <div className="p-footer-links">
+                <Link to="/admin/login" className="p-admin-link"><FaShieldAlt /> STAFF ACCESS</Link>
+                <Link to="/" className="p-home-link"><FaHome /> BACK TO HOME</Link>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 };

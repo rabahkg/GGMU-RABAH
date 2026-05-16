@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useCart } from '../context/CartContext';
-import { FaChair, FaShoppingCart, FaCreditCard } from 'react-icons/fa';
+import { FaChair, FaShoppingCart, FaCreditCard, FaChevronLeft, FaCheck } from 'react-icons/fa';
 import './TicketCheckout.css';
 
 const TicketCheckout = () => {
@@ -24,10 +25,10 @@ const TicketCheckout = () => {
 
   // 4 Sides of the Stadium
   const stands = [
-    { id: 'North', name: 'Sir Alex Ferguson Stand (Premium)', rows: ['N-A', 'N-B', 'N-C', 'N-D'], cols: [1,2,3,4,5,6,7,8,9,10] },
-    { id: 'South', name: 'Sir Bobby Charlton Stand (Family)', rows: ['S-A', 'S-B', 'S-C'], cols: [1,2,3,4,5,6,7,8] },
-    { id: 'West', name: 'Stretford End (Standard)', rows: ['W-A', 'W-B', 'W-C', 'W-D', 'W-E'], cols: [1,2,3,4,5,6] },
-    { id: 'East', name: 'East Stand (Standard)', rows: ['E-A', 'E-B', 'E-C', 'E-D'], cols: [1,2,3,4,5,6] }
+    { id: 'North', name: 'Sir Alex Ferguson Stand', type: 'Premium', rows: ['N-A', 'N-B', 'N-C', 'N-D'], cols: [1,2,3,4,5,6,7,8,9,10] },
+    { id: 'South', name: 'Sir Bobby Charlton Stand', type: 'Family', rows: ['S-A', 'S-B', 'S-C'], cols: [1,2,3,4,5,6,7,8] },
+    { id: 'West', name: 'Stretford End', type: 'Standard', rows: ['W-A', 'W-B', 'W-C', 'W-D', 'W-E'], cols: [1,2,3,4,5,6] },
+    { id: 'East', name: 'East Stand', type: 'Standard', rows: ['E-A', 'E-B', 'E-C', 'E-D'], cols: [1,2,3,4,5,6] }
   ];
   
   const checkIsBooked = (standId, row, col) => {
@@ -69,8 +70,8 @@ const TicketCheckout = () => {
   const getTotalPrice = () => {
     return selectedSeats.reduce((total, seatMap) => {
       let finalPrice = ticket.price;
-      if (seatMap.stand.name.includes('Premium')) finalPrice += 20;
-      if (seatMap.stand.name.includes('Family')) finalPrice -= 10;
+      if (seatMap.stand.type === 'Premium') finalPrice += 20;
+      if (seatMap.stand.type === 'Family') finalPrice -= 10;
       return total + finalPrice;
     }, 0);
   };
@@ -80,8 +81,8 @@ const TicketCheckout = () => {
     
     selectedSeats.forEach(seatMap => {
       let finalPrice = ticket.price;
-      if (seatMap.stand.name.includes('Premium')) finalPrice += 20;
-      if (seatMap.stand.name.includes('Family')) finalPrice -= 10;
+      if (seatMap.stand.type === 'Premium') finalPrice += 20;
+      if (seatMap.stand.type === 'Family') finalPrice -= 10;
 
       addToCart({ 
         ...ticket, 
@@ -103,8 +104,8 @@ const TicketCheckout = () => {
     
     selectedSeats.forEach(seatMap => {
       let finalPrice = ticket.price;
-      if (seatMap.stand.name.includes('Premium')) finalPrice += 20;
-      if (seatMap.stand.name.includes('Family')) finalPrice -= 10;
+      if (seatMap.stand.type === 'Premium') finalPrice += 20;
+      if (seatMap.stand.type === 'Family') finalPrice -= 10;
 
       addToCart({ 
         ...ticket, 
@@ -124,107 +125,180 @@ const TicketCheckout = () => {
   };
 
   return (
-    <div className="checkout-page ticket-checkout">
-      {toast && <div className="global-toast">{toast}</div>}
-      <div className="checkout-header">
-        <div className="container">
-          <h1>TICKET BOOKING</h1>
-          <div className="checkout-steps">
-            <span className="step active">1. Select Seat</span>
-            <div className="step-line"></div>
-            <span className="step">2. Global Cart Payment</span>
-          </div>
+    <div className="tc-page-premium">
+      <AnimatePresence>
+        {toast && (
+          <motion.div 
+            className="global-toast"
+            initial={{ y: 50, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 50, opacity: 0 }}
+          >
+            {toast}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className="tc-hero">
+        <div className="tc-hero-overlay"></div>
+        <div className="container tc-hero-content">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+            <span className="tc-label">SEAT SELECTION</span>
+            <h1>{ticket.opponent.toUpperCase()}</h1>
+            <p>{ticket.competition} • {ticket.date} • KO {ticket.time}</p>
+          </motion.div>
         </div>
       </div>
 
-      <div className="container checkout-container">
-        <div className="seat-selection-section animate-fade-in">
-          <h2>Select Your Match Seat</h2>
-          <div className="match-info-banner">
-            <span className="match-teams">MAN UTD VS {ticket.opponent.toUpperCase()}</span>
-            <span>{ticket.date} • {ticket.time}</span>
-            <span>All 4 Stands Available</span>
-          </div>
+      <div className="container tc-main">
+        <motion.button 
+          className="back-btn-p" 
+          onClick={() => navigate('/tickets')}
+          initial={{ x: -20, opacity: 0 }}
+          animate={{ x: 0, opacity: 1 }}
+        >
+          <FaChevronLeft /> <span>BACK TO FIXTURES</span>
+        </motion.button>
 
-          <div className="seat-stats-bar">
-            <div className="stat-box">
-              <span className="stat-label">Total Valid Capacity</span>
-              <span className="stat-value">Old Trafford</span>
-            </div>
-            <div className="stat-box">
-              <span className="stat-label">Available</span>
-              <span className="stat-value text-green">{availableCount}</span>
-            </div>
-            <div className="stat-box">
-              <span className="stat-label">Booked</span>
-              <span className="stat-value text-red">{bookedCount}</span>
-            </div>
-            <div className="stat-box">
-              <span className="stat-label">Selected</span>
-              <span className="stat-value text-gold">{selectedSeats.length}</span>
-            </div>
-          </div>
-
-          <div className="stadium-layout-wrapper">
-            <div className="stadium-layout">
-              {stands.map(stand => (
-                <div key={stand.id} className={`stand-block stand-${stand.id.toLowerCase()}`}>
-                  <h4 className="stand-title">{stand.name}</h4>
-                  <div className="seats-grid">
-                    {stand.rows.map(row => (
-                      <div key={row} className="seat-row">
-                        {stand.cols.map(col => {
-                          const seatId = `${row}-${col}`;
-                          const isBooked = checkIsBooked(stand.id, row, col);
-                          const isSelected = selectedSeats.some(s => s.seatId === seatId);
-                          return (
-                            <button
-                              key={seatId}
-                              className={`seat ${isBooked ? 'booked' : ''} ${isSelected ? 'selected' : ''}`}
-                              disabled={isBooked}
-                              onClick={() => handleSeatSelect(stand, seatId)}
-                              title={`${stand.id} | Row ${row} Seat ${col}`}
-                            >
-                              <FaChair />
-                            </button>
-                          )
-                        })}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-              
-              <div className="pitch-center">
-                <div className="pitch-screen">PITCH / FIELD</div>
+        <div className="tc-grid">
+          <motion.div 
+            className="tc-left"
+            initial={{ opacity: 0, x: -30 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.6 }}
+          >
+            <div className="tc-stats-panel">
+              <div className="stat-p">
+                <span>VENUE</span>
+                <h4>OLD TRAFFORD</h4>
+              </div>
+              <div className="stat-p">
+                <span>AVAILABLE</span>
+                <h4 className="text-green">{availableCount}</h4>
+              </div>
+              <div className="stat-p">
+                <span>BOOKED</span>
+                <h4 className="text-red">{bookedCount}</h4>
+              </div>
+              <div className="stat-p">
+                <span>SELECTED</span>
+                <h4 className="text-gold">{selectedSeats.length}</h4>
               </div>
             </div>
 
-            <div className="seat-legend" style={{marginTop: '50px'}}>
-              <div className="legend-item"><span className="legend-box available"></span> Available</div>
-              <div className="legend-item"><span className="legend-box selected"></span> Your Selection</div>
-              <div className="legend-item"><span className="legend-box booked"></span> Unavailable</div>
+            <div className="stadium-wrapper-p">
+              <div className="stadium-layout-p">
+                {stands.map(stand => (
+                  <div key={stand.id} className={`stand-p stand-${stand.id.toLowerCase()}`}>
+                    <div className="stand-header">
+                      <h4>{stand.name}</h4>
+                      <span>{stand.type}</span>
+                    </div>
+                    <div className="seats-grid-p">
+                      {stand.rows.map(row => (
+                        <div key={row} className="seat-row-p">
+                          <span className="row-label">{row.split('-')[1]}</span>
+                          {stand.cols.map(col => {
+                            const seatId = `${row}-${col}`;
+                            const isBooked = checkIsBooked(stand.id, row, col);
+                            const isSelected = selectedSeats.some(s => s.seatId === seatId);
+                            return (
+                              <button
+                                key={seatId}
+                                className={`seat-p ${isBooked ? 'booked' : ''} ${isSelected ? 'selected' : ''}`}
+                                disabled={isBooked}
+                                onClick={() => handleSeatSelect(stand, seatId)}
+                                title={`${stand.name} | Row ${row} Seat ${col}`}
+                              >
+                                {isSelected ? <FaCheck className="seat-check" /> : <FaChair />}
+                              </button>
+                            )
+                          })}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+                <div className="pitch-p">
+                  <div className="pitch-center-circle"></div>
+                  <div className="pitch-line"></div>
+                </div>
+              </div>
             </div>
-          </div>
 
-          <div className="cart-actions mt-8" style={{ display: 'flex', gap: '15px', justifyContent: 'flex-end', marginTop: '40px' }}>
-            <button 
-              className="btn btn-classic-modern" 
-              style={{ background: 'transparent', border: '1px solid var(--color-gold, #c7a353)', color: 'var(--color-gold, #c7a353)' }}
-              disabled={selectedSeats.length === 0}
-              onClick={handleAddToCart}
-            >
-              <FaShoppingCart style={{marginRight: '8px'}} /> Add to Cart 
-            </button>
-            <button 
-              className="btn btn-classic-modern btn-red" 
-              disabled={selectedSeats.length === 0}
-              onClick={handleBuyNow}
-            >
-              <FaCreditCard style={{marginRight: '8px'}} /> Buy Now 
-              {selectedSeats.length > 0 ? ` (£${getTotalPrice().toFixed(2)})` : ''}
-            </button>
-          </div>
+            <div className="tc-legend">
+              <div className="legend-item-p"><span className="l-box available"></span> AVAILABLE</div>
+              <div className="legend-item-p"><span className="l-box selected"></span> SELECTED</div>
+              <div className="legend-item-p"><span className="l-box booked"></span> BOOKED</div>
+            </div>
+          </motion.div>
+
+          <motion.div 
+            className="tc-right"
+            initial={{ opacity: 0, x: 30 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+          >
+            <div className="tc-summary-card">
+              <h3>YOUR SELECTION</h3>
+              
+              <div className="selected-seats-list">
+                {selectedSeats.length === 0 ? (
+                  <div className="empty-seats-p">
+                    <FaChair />
+                    <p>Select seats from the stadium map to continue.</p>
+                  </div>
+                ) : (
+                  <AnimatePresence>
+                    {selectedSeats.map((s, idx) => {
+                      let finalPrice = ticket.price;
+                      if (s.stand.type === 'Premium') finalPrice += 20;
+                      if (s.stand.type === 'Family') finalPrice -= 10;
+                      
+                      return (
+                        <motion.div 
+                          key={s.seatId} 
+                          className="selected-seat-item"
+                          initial={{ opacity: 0, y: -10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, height: 0 }}
+                        >
+                          <div className="ss-info">
+                            <span className="ss-stand">{s.stand.name}</span>
+                            <span className="ss-seat">Seat {s.seatId}</span>
+                          </div>
+                          <div className="ss-price">£{finalPrice}</div>
+                        </motion.div>
+                      )
+                    })}
+                  </AnimatePresence>
+                )}
+              </div>
+
+              <div className="tc-total-block">
+                <span>TOTAL DUE</span>
+                <h3>£{getTotalPrice().toFixed(2)}</h3>
+              </div>
+
+              <div className="tc-actions">
+                <button 
+                  className="btn-outline-gold btn-w-full mb-3" 
+                  disabled={selectedSeats.length === 0}
+                  onClick={handleAddToCart}
+                >
+                  <FaShoppingCart /> <span>ADD TO CART</span>
+                </button>
+                <button 
+                  className="btn-premium btn-w-full" 
+                  disabled={selectedSeats.length === 0}
+                  onClick={handleBuyNow}
+                >
+                  <span>PROCEED TO SECURE CHECKOUT</span>
+                  <FaCreditCard />
+                </button>
+              </div>
+            </div>
+          </motion.div>
         </div>
       </div>
     </div>

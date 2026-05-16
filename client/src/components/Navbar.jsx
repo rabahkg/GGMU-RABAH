@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { FaShoppingCart, FaUserCircle, FaSignOutAlt, FaShieldAlt } from 'react-icons/fa'
 import { useCart } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
@@ -11,6 +11,7 @@ const Navbar = () => {
   const location = useLocation()
   const { cartItems } = useCart()
   const { user, logout } = useAuth()
+  const navigate = useNavigate()
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40)
@@ -56,10 +57,18 @@ const Navbar = () => {
         <div className="navbar-cta">
           <div className="nav-actions">
             {/* Cart Icon */}
-            <Link to="/checkout" className="action-icon cart-trigger" title="Shopping Cart">
-              <FaShoppingCart />
-              {cartItems.length > 0 && <span className="cart-badge">{cartItems.length}</span>}
-            </Link>
+            <div 
+              onClick={() => navigate('/checkout')} 
+              className="action-icon cart-trigger" 
+              title="Shopping Cart"
+              style={{ cursor: 'pointer' }}
+            >
+              <div className="cart-icon-wrapper">
+                <FaShoppingCart />
+                {cartItems.length > 0 && <span className="cart-badge">{cartItems.length}</span>}
+              </div>
+              <span className="cart-label">BAG</span>
+            </div>
             
             {/* User Icon / Profile */}
             {user ? (
