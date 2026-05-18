@@ -17,5 +17,13 @@
   "bugs": {
     "url": "https://github.com/rabahkg/GGMU/issues"
   },
-  "homepage": "https://github.com/rabahkg/GGMU#readme"
+  "homepage": "https://github.com/rabahkg/GGMU#readme",
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.0.2",
+    "vite": "^8.0.13"
+  },
+  "dependencies": {
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6"
+  }
 }
