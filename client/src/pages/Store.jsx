@@ -15,7 +15,7 @@ const Store = () => {
   const [toast, setToast] = useState(null);
   const navigate = useNavigate();
   const location = useLocation();
-  const { addToCart } = useCart();
+  const { cartItems, addToCart } = useCart();
   const { user } = useAuth();
 
   useEffect(() => {
