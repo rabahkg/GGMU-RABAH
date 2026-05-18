@@ -360,4 +360,8 @@ app.get('/api/admin/live-monitor', (req, res) => {
 
 app.get('/api/health', (req, res) => res.json({ status: 'OK', message: 'MUFC API running' }));
 
+app.get('/', (req, res) => {
+  res.send('Backend API is running');
+});
+
 app.listen(PORT, () => console.log(`🔴 MUFC Server running on port ${PORT}`));
