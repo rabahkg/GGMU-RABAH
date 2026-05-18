@@ -12,6 +12,7 @@ const Navbar = () => {
   const { cartItems } = useCart()
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40)
