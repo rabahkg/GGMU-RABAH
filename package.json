@@ -8,16 +8,16 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/rabahkg/GGMU.git"
+    "url": "git+https://github.com/rabahkg/GGMU-RABAHKG.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "bugs": {
-    "url": "https://github.com/rabahkg/GGMU/issues"
+    "url": "https://github.com/rabahkg/GGMU-RABAHKG/issues"
   },
-  "homepage": "https://github.com/rabahkg/GGMU#readme",
+  "homepage": "https://github.com/rabahkg/GGMU-RABAHKG#readme",
   "devDependencies": {
     "@vitejs/plugin-react": "^6.0.2",
     "vite": "^8.0.13"
