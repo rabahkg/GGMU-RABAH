@@ -383,21 +383,18 @@
   }
 
   .museum-nav {
-    justify-content: flex-start;
-    overflow-x: auto;
-    margin-inline: -16px;
-    padding-inline: 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-inline: 0;
+    padding-inline: 0;
     gap: 10px;
-    scrollbar-width: none;
-  }
-
-  .museum-nav::-webkit-scrollbar {
-    display: none;
   }
 
   .m-nav-btn {
-    white-space: nowrap;
-    padding: 12px 20px;
+    justify-content: center;
+    min-width: 0;
+    padding: 12px 10px;
+    font-size: 0.72rem;
   }
 
   .trophy-grid-premium,

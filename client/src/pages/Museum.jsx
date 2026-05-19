@@ -5,9 +5,47 @@ import { useCart } from '../context/CartContext';
 import { FaTrophy, FaUserAlt, FaStar, FaGlobeAmericas, FaAward, FaMedal, FaTshirt, FaChevronRight, FaTimes, FaMapMarkerAlt, FaHistory, FaWalking } from 'react-icons/fa';
 import './Museum.css';
 
+const fallbackTrophies = [
+  { id: 1, name: 'Premier League Title', count: 20, icon: 'trophy', description: 'Record 20 Premier League titles, the most in English football history.', years: '1908, 1911, 1952, 1956, 1957, 1965, 1967, 1993, 1994, 1996, 1997, 1999, 2000, 2001, 2003, 2007, 2008, 2009, 2011, 2013' },
+  { id: 2, name: 'UEFA Champions League', count: 3, icon: 'star', description: 'Three European Cup triumphs in 1968, 1999, and 2008.', years: '1968, 1999, 2008' },
+  { id: 3, name: 'FA Cup', count: 12, icon: 'medal', description: '12 FA Cup victories, showcasing domestic cup excellence.', years: '1909, 1948, 1963, 1977, 1983, 1985, 1990, 1994, 1996, 1999, 2004, 2016' },
+  { id: 4, name: 'League Cup', count: 6, icon: 'award', description: 'Six League Cup wins cementing United dominance in cup competitions.', years: '1992, 2006, 2009, 2010, 2017, 2023' },
+  { id: 5, name: 'UEFA Europa League', count: 1, icon: 'trophy', description: 'Europa League glory under Jose Mourinho in 2017.', years: '2017' },
+  { id: 6, name: 'FIFA Club World Cup', count: 1, icon: 'globe', description: 'World champions in 2008 after winning the Champions League.', years: '2008' }
+];
+
+const fallbackDressingRoom = [
+  { id: 1, player: 'Marcus Rashford', number: 10, position: 'Forward', nationality: 'England', locker: 'Locker 10' },
+  { id: 2, player: 'Bruno Fernandes', number: 8, position: 'Midfielder', nationality: 'Portugal', locker: 'Locker 8' },
+  { id: 3, player: 'Rasmus Hojlund', number: 11, position: 'Forward', nationality: 'Denmark', locker: 'Locker 11' },
+  { id: 4, player: 'Kobbie Mainoo', number: 37, position: 'Midfielder', nationality: 'England', locker: 'Locker 37' },
+  { id: 5, player: 'Andre Onana', number: 24, position: 'Goalkeeper', nationality: 'Cameroon', locker: 'Locker 24' },
+  { id: 6, player: 'Lisandro Martinez', number: 6, position: 'Defender', nationality: 'Argentina', locker: 'Locker 6' }
+];
+
+const getTrophyIcon = (icon) => {
+  if (React.isValidElement(icon)) return icon;
+
+  const iconMap = {
+    trophy: <FaTrophy />,
+    star: <FaStar />,
+    medal: <FaMedal />,
+    award: <FaAward />,
+    globe: <FaGlobeAmericas />,
+    '🏆': <FaTrophy />,
+    '⭐': <FaStar />,
+    '🥇': <FaMedal />,
+    '🏅': <FaAward />,
+    '🌟': <FaTrophy />,
+    '🌍': <FaGlobeAmericas />
+  };
+
+  return iconMap[icon] || <FaTrophy />;
+};
+
 const Museum = () => {
-  const [trophies, setTrophies] = useState([]);
-  const [dressingRoom, setDressingRoom] = useState([]);
+  const [trophies, setTrophies] = useState(fallbackTrophies);
+  const [dressingRoom, setDressingRoom] = useState(fallbackDressingRoom);
   const [activeTab, setActiveTab] = useState('trophies');
   const { addToCart } = useCart();
   const [toast, setToast] = useState(null);
@@ -39,13 +77,16 @@ const Museum = () => {
     fetch('/api/museum/trophies')
       .then(res => res.json())
       .then(data => {
+        if (!Array.isArray(data)) return;
         setTrophies(data.map(t => ({ ...t, icon: iconMap[t.icon] || <FaTrophy /> })));
       })
       .catch(err => console.error('Error fetching trophies:', err));
 
     fetch('/api/museum/dressing-room')
       .then(res => res.json())
-      .then(data => setDressingRoom(data))
+      .then(data => {
+        if (Array.isArray(data)) setDressingRoom(data);
+      })
       .catch(err => console.error('Error fetching dressing room:', err));
   }, []);
 
@@ -194,7 +235,7 @@ const Museum = () => {
               >
                 {trophies.map(trophy => (
                   <motion.div key={trophy.id} className="trophy-card-p" variants={itemVariants}>
-                    <div className="t-icon-box">{trophy.icon}</div>
+                    <div className="t-icon-box">{getTrophyIcon(trophy.icon)}</div>
                     <div className="t-count">{trophy.count}</div>
                     <h3>{trophy.name}</h3>
                     <p>{trophy.description}</p>
