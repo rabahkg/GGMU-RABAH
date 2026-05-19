@@ -142,13 +142,6 @@ app.post('/api/checkout/secure', async (req, res) => {
                 </td>
               </tr>
 
-              <!-- HERO IMAGE -->
-              <tr>
-                <td style="padding: 0;">
-                  <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&q=80&w=650" width="650" alt="Old Trafford" style="display: block; width: 100%; height: auto; opacity: 0.8;">
-                </td>
-              </tr>
-
               <!-- BODY -->
               <tr>
                 <td style="padding: 40px;">

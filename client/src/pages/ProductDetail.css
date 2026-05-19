@@ -262,3 +262,56 @@
   .main-image-box { height: 400px; }
   .p-title-large { font-size: 3rem; }
 }
+
+@media (max-width: 640px) {
+  .product-detail-page {
+    padding: 80px 0 56px;
+  }
+
+  .back-btn-p {
+    margin-bottom: 28px;
+  }
+
+  .detail-grid-p {
+    gap: 36px;
+  }
+
+  .main-image-box {
+    height: clamp(260px, 82vw, 360px);
+    border-radius: 20px;
+  }
+
+  .p-visual-large {
+    font-size: clamp(7rem, 42vw, 11rem);
+  }
+
+  .specs-card-p {
+    margin-top: 22px;
+    padding: 22px;
+    border-radius: 16px;
+  }
+
+  .p-title-large {
+    font-size: clamp(2.2rem, 12vw, 3rem);
+  }
+
+  .p-price-large {
+    font-size: 2.4rem;
+    margin-bottom: 28px;
+  }
+
+  .p-desc-p,
+  .p-sizes-section,
+  .p-actions-p {
+    margin-bottom: 34px;
+  }
+
+  .p-size-grid {
+    grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
+    gap: 10px;
+  }
+
+  .p-size-box {
+    height: 52px;
+  }
+}

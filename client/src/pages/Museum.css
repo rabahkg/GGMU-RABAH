@@ -365,3 +365,96 @@
   .tour-modal-premium { grid-template-columns: 1fr; }
   .tour-modal-left { display: none; }
 }
+
+@media (max-width: 768px) {
+  .museum-hero {
+    height: auto;
+    min-height: 320px;
+    padding: 72px 0 48px;
+  }
+
+  .page-hero-content p {
+    font-size: 1rem;
+    padding-inline: 8px;
+  }
+
+  .museum-main {
+    padding-top: 36px;
+  }
+
+  .museum-nav {
+    justify-content: flex-start;
+    overflow-x: auto;
+    margin-inline: -16px;
+    padding-inline: 16px;
+    gap: 10px;
+    scrollbar-width: none;
+  }
+
+  .museum-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .m-nav-btn {
+    white-space: nowrap;
+    padding: 12px 20px;
+  }
+
+  .trophy-grid-premium,
+  .locker-grid-premium {
+    grid-template-columns: 1fr;
+  }
+
+  .trophy-card-p,
+  .locker-card-p {
+    padding: 26px;
+    border-radius: 16px;
+  }
+
+  .dr-header h2 {
+    font-size: clamp(2.4rem, 14vw, 3.5rem);
+  }
+
+  .museum-cta {
+    padding: 48px 0;
+  }
+
+  .cta-premium-card {
+    padding: 32px 20px;
+    border-radius: 20px;
+  }
+
+  .cta-content h2 {
+    font-size: clamp(2.3rem, 13vw, 3rem);
+  }
+
+  .cta-content p {
+    font-size: 1rem;
+  }
+
+  .cta-actions {
+    width: 100%;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .tour-modal-overlay {
+    align-items: flex-start;
+    padding: 16px;
+    overflow-y: auto;
+  }
+
+  .tour-modal-premium {
+    border-radius: 18px;
+  }
+
+  .tour-modal-right {
+    padding: 42px 20px 24px;
+  }
+
+  .tour-footer {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 18px;
+  }
+}

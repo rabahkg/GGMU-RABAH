@@ -192,3 +192,124 @@
 
 @keyframes fade-in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes slide-up { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (max-width: 991px) {
+  .admin-layout {
+    height: auto;
+    min-height: 100vh;
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  .admin-sidebar {
+    width: 100%;
+    padding: 18px 16px;
+    border-right: 0;
+    border-bottom: 1px solid #111;
+  }
+
+  .sidebar-brand {
+    padding: 0 0 18px;
+  }
+
+  .sidebar-nav {
+    display: flex;
+    gap: 10px;
+    padding: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .sidebar-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sidebar-nav button {
+    width: auto;
+    white-space: nowrap;
+    margin-bottom: 0;
+  }
+
+  .sidebar-footer {
+    padding: 16px 0 0;
+  }
+
+  .admin-view {
+    overflow: visible;
+  }
+
+  .view-header {
+    padding: 24px 20px;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .view-content {
+    padding: 24px 20px;
+  }
+
+  .overview-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .col-span-full {
+    grid-column: auto;
+  }
+
+  .rush-monitor-card,
+  .module-hdr {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .rush-stats {
+    width: 100%;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .luxe-table {
+    display: block;
+    overflow-x: auto;
+    border-spacing: 0;
+    white-space: nowrap;
+  }
+
+  .luxe-table th,
+  .luxe-table td {
+    padding: 14px 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .sidebar-brand h2 {
+    font-size: 0.95rem;
+  }
+
+  .stats-card-luxe {
+    padding: 22px;
+  }
+
+  .product-grid-luxe,
+  .tour-calendar-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-inline-form {
+    padding: 18px;
+  }
+
+  .admin-inline-form input,
+  .admin-inline-form select,
+  .btn-submit-luxe,
+  .btn-add {
+    width: 100%;
+  }
+
+  .placeholder-view {
+    padding: 48px 18px;
+    border-radius: 14px;
+  }
+}

@@ -329,3 +329,78 @@
   .tickets-grid { grid-template-columns: 1fr; }
   .info-cards-grid { grid-template-columns: 1fr; }
 }
+
+@media (max-width: 768px) {
+  .tickets-hero {
+    height: auto;
+    min-height: 320px;
+    padding: 72px 0 48px;
+  }
+
+  .page-hero-content p {
+    font-size: 1rem;
+    padding-inline: 8px;
+  }
+
+  .tickets-controls-section {
+    position: relative;
+    top: auto;
+    padding: 24px 0;
+  }
+
+  .filter-wrapper .category-list {
+    justify-content: flex-start;
+    overflow-x: auto;
+    margin-inline: -16px;
+    padding-inline: 16px;
+    scrollbar-width: none;
+  }
+
+  .filter-wrapper .category-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cat-btn {
+    white-space: nowrap;
+  }
+
+  .matches-section {
+    padding: 40px 0;
+  }
+
+  .match-card {
+    padding: 22px;
+    border-radius: 16px;
+  }
+
+  .match-card-top,
+  .match-card-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .match-teams-display {
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .team-box img {
+    width: 46px;
+    height: 46px;
+  }
+
+  .team-box span {
+    font-size: 1rem;
+    text-align: center;
+  }
+
+  .match-info-grid {
+    grid-template-columns: 1fr;
+    margin-bottom: 28px;
+  }
+
+  .stadium-info-row {
+    padding: 48px 0;
+  }
+}

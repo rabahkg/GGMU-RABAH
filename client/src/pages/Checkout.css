@@ -561,3 +561,151 @@
   .receipt-meta-grid { grid-template-columns: 1fr; }
   .success-nav-actions { flex-direction: column; }
 }
+
+@media (max-width: 768px) {
+  .checkout-page {
+    padding-bottom: 48px;
+  }
+
+  .checkout-header {
+    position: relative;
+    padding: 16px 0;
+  }
+
+  .header-top-nav {
+    gap: 14px;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .brand-sec {
+    font-size: 1rem;
+  }
+
+  .m-stepper {
+    width: 100%;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .m-stepper::-webkit-scrollbar {
+    display: none;
+  }
+
+  .m-step {
+    white-space: nowrap;
+  }
+
+  .checkout-container {
+    margin-top: 28px;
+  }
+
+  .view-grid {
+    gap: 32px;
+  }
+
+  .section-title {
+    font-size: 1.6rem;
+    margin-bottom: 22px;
+  }
+
+  .item-row {
+    display: grid;
+    grid-template-columns: auto 56px 1fr auto;
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .row-info h4 {
+    font-size: 0.9rem;
+  }
+
+  .row-price {
+    grid-column: 3 / -1;
+    justify-self: end;
+  }
+
+  .clean-bill-card,
+  .sticky-pay {
+    position: static;
+  }
+
+  .clean-bill-card,
+  .gw-card-container,
+  .ultra-clean-upi,
+  .ultra-clean-total-card {
+    padding: 20px;
+    border-radius: 14px;
+  }
+
+  .input-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .payment-header-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .p-method {
+    gap: 14px;
+  }
+
+  .upi-address-box {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    font-size: 0.9rem;
+  }
+
+  .card-val {
+    font-size: 2.4rem;
+  }
+
+  .receipt-header,
+  .receipt-body,
+  .receipt-footer {
+    padding: 24px 18px;
+  }
+
+  .ri-header {
+    display: none;
+  }
+
+  .ri-row {
+    grid-template-columns: 1fr auto;
+    gap: 8px 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .ri-qty {
+    grid-column: 1;
+  }
+
+  .ri-price {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+
+  .rf-actions {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 420px) {
+  .item-row {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .item-img-placeholder {
+    display: none;
+  }
+
+  .row-price {
+    grid-column: 2 / -1;
+  }
+}

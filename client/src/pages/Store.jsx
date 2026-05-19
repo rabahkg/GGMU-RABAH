@@ -239,7 +239,7 @@ const Store = () => {
   );
 };
 
-const ProductItem = ({ product, onAddToCart, onBuyNow, onClick }) => {
+const ProductItem = React.forwardRef(({ product, onAddToCart, onBuyNow, onClick }, ref) => {
   const [selectedSize, setSelectedSize] = useState('');
 
   const itemVariants = {
@@ -249,6 +249,7 @@ const ProductItem = ({ product, onAddToCart, onBuyNow, onClick }) => {
 
   return (
     <motion.div 
+      ref={ref}
       className="product-card"
       variants={itemVariants}
       layout
@@ -306,6 +307,8 @@ const ProductItem = ({ product, onAddToCart, onBuyNow, onClick }) => {
       </div>
     </motion.div>
   );
-};
+});
+
+ProductItem.displayName = 'ProductItem';
 
 export default Store;
